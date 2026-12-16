@@ -25,6 +25,8 @@ button{font:inherit;cursor:pointer}
 .main{width:100%;padding:18px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:18px;font-weight:600;margin-bottom:14px}
 .main.on{background:var(--warn)}
 .main:disabled{opacity:.6;cursor:wait}
+.pdf-btn{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.pdf-btn:hover{border-color:var(--accent);color:var(--accent)}
 .week{display:flex;align-items:flex-end;gap:8px;height:110px;position:relative;margin-top:10px}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mute)}
 .col b{width:100%;border-radius:6px 6px 0 0;min-height:2px}
@@ -33,11 +35,31 @@ ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 li:first-child{border-top:0}
 li button{border:0;background:none;color:var(--mute);font-size:18px;padding:0 6px}
-details summary{cursor:pointer;color:var(--mute);font-size:14px}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 form{display:grid;gap:8px;margin-top:12px}
 input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%}
 form button{padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600}
 .note{color:var(--mute);font-size:12px;text-align:center;margin-top:10px}
+
+/* Estilos exclusivos do Relatório PDF */
+#print-report{display:none}
+@media print{
+  @page{margin:15mm}
+  body{background:#fff !important;color:#111 !important;font-size:12px}
+  main{display:none !important}
+  #print-report{display:block !important;max-width:100%}
+  .rep-head{border-bottom:2px solid #1d2030;padding-bottom:10px;margin-bottom:16px}
+  .rep-head h2{margin:0 0 4px;font-size:20px;color:#1d2030}
+  .rep-meta{color:#555;font-size:12px}
+  .rep-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .rep-box{border:1px solid #ddd;border-radius:8px;padding:10px;background:#faf8f5}
+  .rep-box small{display:block;color:#666;font-size:11px;margin-bottom:2px}
+  .rep-box strong{font-size:16px;color:#1d2030}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{border-bottom:1px solid #e0e0e0;padding:7px 6px;text-align:left;font-size:12px}
+  th{background:#f2f2f5;font-weight:600;color:#1d2030}
+  tr{page-break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -72,8 +94,31 @@ form button{padding:11px;border:0;border-radius:10px;background:var(--accent);co
       </form>
     </details>
   </section>
+
+  <button class="pdf-btn" id="exportPdf" type="button">📄 Exportar relatório completo (PDF)</button>
   <p class="note" id="note">Conectando ao banco da família...</p>
 </main>
+
+<!-- Área formatada que aparece apenas na geração do PDF -->
+<section id="print-report">
+  <div class="rep-head">
+    <h2>🌙 Relatório de Sono — Ravi</h2>
+    <div class="rep-meta" id="rep-meta"></div>
+  </div>
+  <div class="rep-stats" id="rep-stats"></div>
+  <table>
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Tipo</th>
+        <th>Dormiu</th>
+        <th>Acordou</th>
+        <th>Duração</th>
+      </tr>
+    </thead>
+    <tbody id="rep-body"></tbody>
+  </table>
+</section>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -81,13 +126,12 @@ import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot
 
 // COLE AQUI A SUA CONFIGURAÇÃO DO FIREBASE:
 const firebaseConfig = {
-  apiKey: "AIzaSyCG-2LfqGZnFgnDZxcUEaryvi7OU_cCRrA",
-  authDomain: "sono-ravi.firebaseapp.com",
-  projectId: "sono-ravi",
-  storageBucket: "sono-ravi.firebasestorage.app",
-  messagingSenderId: "1093079416201",
-  appId: "1:1093079416201:web:f733aac918aa714bfe3558",
-  measurementId: "G-LFHF2BCHNX"
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_PROJETO.firebaseapp.com",
+  projectId: "SEU_PROJETO",
+  storageBucket: "SEU_PROJETO.appspot.com",
+  messagingSenderId: "SEU_SENDER_ID",
+  appId: "SEU_APP_ID"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -178,6 +222,58 @@ function render() {
     li.append(t, x); ul.appendChild(li);
   });
 }
+
+$("exportPdf").onclick = () => {
+  if (!entries.length) {
+    alert("Ainda não há registros de sono para gerar o relatório.");
+    return;
+  }
+
+  const now = new Date();
+  const sorted = entries.slice().sort((a, b) => b.start - a.start);
+  
+  // Calcula totais e médias por dia registrado
+  const byDay = {};
+  let totalNight = 0, totalNaps = 0;
+  sorted.forEach(e => {
+    const d = dur(e);
+    const k = dayKey(endOf(e));
+    byDay[k] = (byDay[k] || 0) + d;
+    if (isNight(e.start)) totalNight += d;
+    else totalNaps += d;
+  });
+
+  const daysCount = Object.keys(byDay).length || 1;
+  const avgTotal = (totalNight + totalNaps) / daysCount;
+  const avgNight = totalNight / daysCount;
+  const avgNaps = totalNaps / daysCount;
+
+  $("rep-meta").textContent = `${$("age").textContent} · Gerado em ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} às ${pad(now.getHours())}:${pad(now.getMinutes())} · Total de ${sorted.length} registros`;
+
+  $("rep-stats").innerHTML = `
+    <div class="rep-box"><small>Média diária total</small><strong>${hm(avgTotal)}</strong></div>
+    <div class="rep-box"><small>Média sono noturno</small><strong>${hm(avgNight)}</strong></div>
+    <div class="rep-box"><small>Média de sonecas/dia</small><strong>${hm(avgNaps)}</strong></div>
+  `;
+
+  const tbody = $("rep-body");
+  tbody.textContent = "";
+  sorted.forEach(e => {
+    const s = new Date(e.start);
+    const f = e.end ? new Date(e.end) : null;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}</td>
+      <td>${isNight(e.start) ? "🌙 Noturno" : "☀️ Soneca"}</td>
+      <td>${pad(s.getHours())}:${pad(s.getMinutes())}</td>
+      <td>${f ? pad(f.getHours()) + ":" + pad(f.getMinutes()) : "Em andamento"}</td>
+      <td><strong>${hm(dur(e))}</strong></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  window.print();
+};
 
 $("toggle").onclick = async () => {
   $("toggle").disabled = true;
