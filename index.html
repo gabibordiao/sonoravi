@@ -12,8 +12,10 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:460px;margin:0 auto;padding:20px 16px 40px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:18px}
 h1{font-size:20px;margin:0 0 2px}
-.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.user-pill{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
 .big{font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1}
 .lbl{color:var(--mute);font-size:13px;margin-bottom:6px}
@@ -32,21 +34,34 @@ button{font:inherit;cursor:pointer}
 .col b{width:100%;border-radius:6px 6px 0 0;min-height:2px}
 .goal{position:absolute;left:0;right:0;border-top:1px dashed var(--mute);opacity:.6}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 li:first-child{border-top:0}
 li button{border:0;background:none;color:var(--mute);font-size:18px;padding:0 6px}
+.who{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--mute);margin-left:4px}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 form{display:grid;gap:8px;margin-top:12px}
 input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%}
 form button{padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600}
 .note{color:var(--mute);font-size:12px;text-align:center;margin-top:10px}
 
+/* Tela de Login / Seleção de Perfil */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+#login-screen.hidden{display:none}
+.login-box{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;text-align:center}
+.login-box h2{margin:0 0 6px;font-size:20px}
+.login-box p{margin:0 0 18px;color:var(--mute);font-size:14px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.presets button{padding:14px 10px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);font-weight:600;font-size:15px}
+.presets button:hover{border-color:var(--accent);color:var(--accent)}
+.custom-login{display:flex;gap:8px}
+.custom-login button{padding:0 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600}
+
 /* Estilos exclusivos do Relatório PDF */
 #print-report{display:none}
 @media print{
   @page{margin:15mm}
   body{background:#fff !important;color:#111 !important;font-size:12px}
-  main{display:none !important}
+  main,#login-screen{display:none !important}
   #print-report{display:block !important;max-width:100%}
   .rep-head{border-bottom:2px solid #1d2030;padding-bottom:10px;margin-bottom:16px}
   .rep-head h2{margin:0 0 4px;font-size:20px;color:#1d2030}
@@ -63,9 +78,33 @@ form button{padding:11px;border:0;border-radius:10px;background:var(--accent);co
 </style>
 </head>
 <body>
+
+<!-- Tela de Identificação -->
+<div id="login-screen" class="hidden">
+  <div class="login-box">
+    <h2>🌙 Sono do Ravi</h2>
+    <p>Quem está registrando agora?</p>
+    <div class="presets">
+      <button type="button" data-user="Gabi">👩🏻 Gabi</button>
+      <button type="button" data-user="Gabriel">👨🏻 Gabriel</button>
+      <button type="button" data-user="Grazi">👩🏽 Grazi</button>
+      <button type="button" data-user="Vovó Mônica">👵🏻 Vovó Mônica</button>
+    </div>
+    <form class="custom-login" id="custom-user-form">
+      <input type="text" id="custom-user-input" placeholder="Outro nome..." required>
+      <button type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
 <main>
-  <h1>🌙 Sono do Ravi</h1>
-  <p class="sub" id="age"></p>
+  <div class="topbar">
+    <div>
+      <h1>🌙 Sono do Ravi</h1>
+      <p class="sub" id="age"></p>
+    </div>
+    <button type="button" class="user-pill" id="switch-user" title="Trocar pessoa">👤 Entrar</button>
+  </div>
 
   <button class="main" id="toggle" disabled>Conectando...</button>
 
@@ -114,6 +153,7 @@ form button{padding:11px;border:0;border-radius:10px;background:var(--accent);co
         <th>Dormiu</th>
         <th>Acordou</th>
         <th>Duração</th>
+        <th>Registrado por</th>
       </tr>
     </thead>
     <tbody id="rep-body"></tbody>
@@ -140,9 +180,41 @@ const db = getFirestore(app);
 const sonoCol = collection(db, "sono");
 
 const BORN = new Date(2025, 8, 13);
+const USER_KEY = "sono_ravi_user";
 const $ = id => document.getElementById(id);
 let entries = [];
 let ready = false;
+let currentUser = localStorage.getItem(USER_KEY) || "";
+
+function setUser(name) {
+  currentUser = name.trim();
+  if (currentUser) {
+    localStorage.setItem(USER_KEY, currentUser);
+    $("switch-user").textContent = "👤 " + currentUser;
+    $("login-screen").classList.add("hidden");
+  } else {
+    $("login-screen").classList.remove("hidden");
+  }
+}
+
+document.querySelectorAll(".presets button").forEach(btn => {
+  btn.onclick = () => setUser(btn.dataset.user);
+});
+
+$("custom-user-form").onsubmit = ev => {
+  ev.preventDefault();
+  const val = $("custom-user-input").value;
+  if (val.trim()) {
+    setUser(val);
+    ev.target.reset();
+  }
+};
+
+$("switch-user").onclick = () => {
+  $("login-screen").classList.remove("hidden");
+};
+
+setUser(currentUser);
 
 const pad = n => String(n).padStart(2, "0");
 const hm = ms => { const m = Math.max(0, Math.round(ms / 60000)); return Math.floor(m / 60) + "h" + pad(m % 60); };
@@ -212,7 +284,16 @@ function render() {
     const li = document.createElement("li");
     const s = new Date(e.start), f = e.end ? new Date(e.end) : null;
     const t = document.createElement("span");
-    t.textContent = (isNight(e.start) ? "🌙 " : "☀️ ") + pad(s.getDate()) + "/" + pad(s.getMonth() + 1) + " " + pad(s.getHours()) + ":" + pad(s.getMinutes()) + " → " + (f ? pad(f.getHours()) + ":" + pad(f.getMinutes()) : "agora") + " · " + hm(dur(e));
+    const baseText = (isNight(e.start) ? "🌙 " : "☀️ ") + pad(s.getDate()) + "/" + pad(s.getMonth() + 1) + " " + pad(s.getHours()) + ":" + pad(s.getMinutes()) + " → " + (f ? pad(f.getHours()) + ":" + pad(f.getMinutes()) : "agora") + " · " + hm(dur(e));
+    t.textContent = baseText + " ";
+    
+    if (e.by) {
+      const badge = document.createElement("span");
+      badge.className = "who";
+      badge.textContent = e.endedBy && e.endedBy !== e.by ? `${e.by} / ${e.endedBy}` : e.by;
+      t.appendChild(badge);
+    }
+
     const x = document.createElement("button");
     x.textContent = "×"; x.setAttribute("aria-label", "Apagar registro");
     x.onclick = async () => {
@@ -233,7 +314,6 @@ $("exportPdf").onclick = () => {
   const now = new Date();
   const sorted = entries.slice().sort((a, b) => b.start - a.start);
   
-  // Calcula totais e médias por dia registrado
   const byDay = {};
   let totalNight = 0, totalNaps = 0;
   sorted.forEach(e => {
@@ -262,6 +342,7 @@ $("exportPdf").onclick = () => {
   sorted.forEach(e => {
     const s = new Date(e.start);
     const f = e.end ? new Date(e.end) : null;
+    const author = e.by ? (e.endedBy && e.endedBy !== e.by ? `${e.by} / ${e.endedBy}` : e.by) : "—";
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${pad(s.getDate())}/${pad(s.getMonth() + 1)}/${s.getFullYear()}</td>
@@ -269,6 +350,7 @@ $("exportPdf").onclick = () => {
       <td>${pad(s.getHours())}:${pad(s.getMinutes())}</td>
       <td>${f ? pad(f.getHours()) + ":" + pad(f.getMinutes()) : "Em andamento"}</td>
       <td><strong>${hm(dur(e))}</strong></td>
+      <td>${author}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -277,13 +359,14 @@ $("exportPdf").onclick = () => {
 };
 
 $("toggle").onclick = async () => {
+  if (!currentUser) { setUser(""); return; }
   $("toggle").disabled = true;
   try {
     const open = entries.find(e => !e.end);
     if (open) {
-      await updateDoc(doc(db, "sono", open.id), { end: Date.now() });
+      await updateDoc(doc(db, "sono", open.id), { end: Date.now(), endedBy: currentUser });
     } else {
-      await addDoc(sonoCol, { start: Date.now(), end: null });
+      await addDoc(sonoCol, { start: Date.now(), end: null, by: currentUser });
     }
   } catch (err) {
     $("note").textContent = "Erro ao salvar. Verifique a conexão.";
@@ -293,9 +376,10 @@ $("toggle").onclick = async () => {
 
 $("manual").onsubmit = async ev => {
   ev.preventDefault();
+  if (!currentUser) { setUser(""); return; }
   const s = new Date($("s").value).getTime(), e = new Date($("e").value).getTime();
   if (!(e > s)) { $("note").textContent = "A hora de acordar precisa ser depois de dormir."; return; }
-  await addDoc(sonoCol, { start: s, end: e });
+  await addDoc(sonoCol, { start: s, end: e, by: currentUser });
   ev.target.reset();
   ev.target.closest("details").open = false;
 };
