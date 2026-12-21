@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="theme-color" content="#5b4bd6"><meta name="apple-mobile-web-app-capable" content="yes"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Operação Ravi</title>
+<style>
+:root{
+  --bg:#f4f0e8;
+  --card:#fffdf7;
+  --ink:#171717;
+  --mute:#5e5a52;
+  --line:#d8d1c4;
+  --lime:#d9f04b;
+  --coral:#ff5b3d;
+  --blue:#315bff;
+  --amber:#ffd36a;
+  --rose:#ff7d6b;
+  --soft:#f1ece1;
+  --shadow:4px 4px 0 #171717;
+  --shadow-sm:3px 3px 0 #171717;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{
+  font:inherit;
+  cursor:pointer;
+  color:inherit;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .12s, background .15s, box-shadow .15s;
+}
+button:active{transform:translate(1px,1px)}
+input,textarea,select{
+  font:inherit;
+  width:100%;
+  padding:12px 13px;
+  border:2px solid var(--ink);
+  border-radius:11px;
+  background:#fff;
+  color:var(--ink);
+  outline:none;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(49,91,255,.16);
+}
+textarea{resize:vertical}
+
+main{max-width:860px;margin:0 auto;padding:24px 18px 80px}
+
+/* TOP BAR */
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:16px;
+}
+.top h1{
+  font-size:clamp(30px,6vw,44px);
+  font-weight:950;
+  letter-spacing:-2px;
+  line-height:.96;
+  margin:0;
+  text-transform:uppercase;
+}
+.top-date{
+  font-size:14px;
+  font-weight:800;
+  margin:5px 0 0;
+  text-transform:capitalize;
+}
+.sub{color:var(--mute);font-size:13.5px;margin:2px 0 0}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill,.mini-btn{
+  border:2px solid var(--ink);
+  background:var(--card);
+  border-radius:10px;
+  padding:9px 13px;
+  font-size:13px;
+  font-weight:850;
+  white-space:nowrap;
+  box-shadow:2px 2px 0 var(--ink);
+}
+.pill.lime{background:var(--lime)}
+.mini-btn{padding:6px 10px;font-size:12px}
+
+/* NAV */
+.app-nav{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:2px 2px 12px;
+  margin-bottom:6px;
+  scrollbar-width:none;
+}
+.app-nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  flex:0 0 auto;
+  border:2px solid var(--ink);
+  background:var(--card);
+  border-radius:12px;
+  padding:10px 14px;
+  font-size:13px;
+  font-weight:850;
+  white-space:nowrap;
+}
+.nav-btn.active{
+  background:var(--lime);
+  box-shadow:var(--shadow-sm);
+}
+
+.view-section[hidden]{display:none!important}
+
+/* HERO STATUS */
+.hero{
+  background:var(--lime);
+  border:2px solid var(--ink);
+  border-radius:20px;
+  box-shadow:6px 6px 0 var(--ink);
+  padding:22px 24px;
+  margin-bottom:16px;
+  position:relative;
+  overflow:hidden;
+}
+.hero.warn{background:var(--amber)}
+.hero.bad{background:var(--rose)}
+.hero-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:6px;
+}
+.hero-date{
+  font-size:13px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.7px;
+  background:#fffdf7;
+  border:1.5px solid var(--ink);
+  border-radius:8px;
+  padding:4px 9px;
+}
+.hero-state{
+  font-size:13px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+}
+.big{
+  font-size:clamp(46px,9vw,68px);
+  font-weight:950;
+  letter-spacing:-3px;
+  line-height:.98;
+  margin:6px 0 4px;
+}
+.hero-next{font-size:16px;font-weight:850;margin-top:4px}
+.hero-alert{
+  margin-top:10px;
+  background:#fffdf7;
+  border:2px solid var(--ink);
+  border-radius:12px;
+  padding:10px 13px;
+  font-size:14.5px;
+  font-weight:750;
+  line-height:1.4;
+}
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-top:14px;
+}
+.summary-item{
+  background:#fffdf7;
+  border:1.5px solid var(--ink);
+  border-radius:11px;
+  padding:10px 11px;
+}
+.summary-item small{
+  display:block;
+  font-size:10.5px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--mute);
+}
+.summary-item b{display:block;font-size:16px;margin-top:2px}
+.summary-item.alert-item{background:#ffe5df}
+
+/* ACTION GRID */
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:18px 0 10px;
+}
+.section-kicker{
+  font-size:12px;
+  font-weight:950;
+  text-transform:uppercase;
+  letter-spacing:1.2px;
+  color:var(--mute);
+}
+.sleep-main{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  background:var(--coral);
+  color:#fff;
+  border:2px solid var(--ink);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+  padding:17px;
+  font-size:18px;
+  font-weight:900;
+  margin-bottom:12px;
+}
+.sleep-main.on{background:var(--blue)}
+.sleep-main:disabled{opacity:.65;cursor:wait}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:16px;
+}
+.q{
+  position:relative;
+  min-height:92px;
+  padding:12px 8px;
+  border:2px solid var(--ink);
+  border-radius:14px;
+  background:var(--card);
+  box-shadow:var(--shadow-sm);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  font-size:13px;
+  font-weight:850;
+  text-align:center;
+}
+.q i{font-style:normal;font-size:25px;line-height:1}
+.q:hover{background:#fff9e8}
+.q .count{
+  position:absolute;
+  top:7px;
+  right:7px;
+  min-width:22px;
+  height:22px;
+  padding:0 6px;
+  border-radius:999px;
+  background:var(--lime);
+  color:var(--ink);
+  border:1.5px solid var(--ink);
+  font-size:12px;
+  font-weight:900;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.q .count.zero{background:#eee9de;color:#777}
+.q.shortcut{background:#eef3ff}
+.q.shortcut.care{background:#fff2d6}
+.q.shortcut.brain{background:#f3f8d4}
+.q.shortcut.pdf{background:var(--blue);color:#fff}
+
+/* CARDS */
+.card{
+  background:var(--card);
+  border:2px solid var(--ink);
+  border-radius:var(--radius);
+  box-shadow:4px 4px 0 rgba(23,23,23,.12);
+  padding:20px;
+  margin-bottom:14px;
+}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+.card-title{
+  font-size:22px;
+  font-weight:950;
+  letter-spacing:-.6px;
+  margin:0;
+}
+.sec{
+  width:100%;
+  margin-top:10px;
+  padding:13px 15px;
+  border:2px solid var(--ink);
+  border-radius:11px;
+  background:var(--lime);
+  color:var(--ink);
+  font-weight:900;
+  font-size:14.5px;
+}
+.sec.blue{background:var(--blue);color:#fff}
+.sec.soft{background:var(--soft)}
+.care-tip{
+  margin-top:12px;
+  padding:13px 14px;
+  background:var(--soft);
+  border:1.5px solid var(--ink);
+  border-radius:12px;
+  font-size:14.5px;
+  line-height:1.5;
+}
+.care-tip strong{display:block;margin-bottom:4px}
+
+/* LISTS */
+ul{list-style:none;margin:0;padding:0}
+li{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:11px 0;
+  border-top:1px solid #dfd8ca;
+  font-size:14.5px;
+  line-height:1.4;
+}
+li:first-child{border-top:0}
+li .del-btn{
+  border:0;
+  background:transparent;
+  color:#8f897e;
+  font-size:20px;
+  padding:0 6px;
+}
+li .del-btn:hover{color:var(--coral)}
+.who{
+  display:inline-block;
+  background:var(--lime);
+  border:1.5px solid var(--ink);
+  border-radius:6px;
+  padding:1px 6px;
+  font-size:11px;
+  font-weight:800;
+  margin-left:6px;
+  white-space:nowrap;
+}
+
+/* BRAIN PAGE */
+.sphere-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+.sphere-card{
+  background:#fffdf7;
+  border:2px solid var(--ink);
+  border-radius:13px;
+  padding:14px;
+}
+.sphere-card h3{
+  font-size:15px;
+  font-weight:900;
+  margin:0 0 6px;
+}
+.sphere-card ul{margin:0;padding-left:16px}
+.sphere-card li{
+  display:list-item;
+  border:0;
+  padding:3px 0;
+  font-size:13.5px;
+}
+.fact-tag{
+  display:inline-block;
+  background:var(--lime);
+  border:1.5px solid var(--ink);
+  border-radius:6px;
+  padding:2px 8px;
+  font-size:11px;
+  font-weight:900;
+  text-transform:uppercase;
+  margin-bottom:8px;
+}
+
+/* MOOD */
+.mood-grid{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.mood-btn{
+  border:1.5px solid var(--ink);
+  background:#fff;
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:13.5px;
+  font-weight:750;
+}
+.mood-btn.active{background:var(--lime);border-width:2px;box-shadow:2px 2px 0 var(--ink)}
+.mood-advice{
+  display:none;
+  margin-top:12px;
+  padding:15px;
+  background:#fff0ea;
+  border:2px solid var(--ink);
+  border-radius:13px;
+}
+.mood-advice.show{display:block}
+.mood-advice h3{margin:0 0 6px;font-size:18px}
+.mood-advice ol{padding-left:20px;margin:8px 0}
+.mood-advice li{display:list-item;border:0;padding:3px 0;font-size:14px}
+
+/* CHARTS */
+.chart-box{
+  margin-top:12px;
+  padding:12px;
+  background:#fff;
+  border:1.5px solid var(--ink);
+  border-radius:12px;
+  overflow:hidden;
+}
+.chart-box svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12px;font-weight:750;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:3px;border:1px solid var(--ink);display:inline-block}
+
+/* DAY PLAN */
+.day-plan{
+  margin-top:14px;
+  padding:15px;
+  background:var(--lime);
+  border:2px solid var(--ink);
+  border-radius:13px;
+  box-shadow:var(--shadow-sm);
+}
+.day-plan h3{margin:4px 0 6px;font-size:19px}
+.day-plan ol{margin:8px 0 0;padding-left:20px}
+.day-plan li{display:list-item;border:0;padding:3px 0;font-size:14px;font-weight:650}
+
+/* DIALOGS */
+dialog{
+  border:2px solid var(--ink);
+  border-radius:18px;
+  background:var(--card);
+  color:var(--ink);
+  width:min(94vw,520px);
+  max-height:90vh;
+  overflow-y:auto;
+  padding:20px;
+  box-shadow:8px 8px 0 var(--ink);
+}
+dialog::backdrop{background:rgba(23,23,23,.48);backdrop-filter:blur(2px)}
+.dlg-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  border-bottom:2px solid var(--ink);
+  padding-bottom:10px;
+  margin-bottom:14px;
+}
+.dlg-head h2{margin:0;font-size:22px;font-weight:950}
+.two{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.ficha-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ficha-grid .full{grid-column:1/-1}
+.ficha-label{display:block;font-size:11px;font-weight:900;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+#sChips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#sChips button{
+  padding:9px 12px;
+  border:1.5px solid var(--ink);
+  border-radius:9px;
+  background:#fff;
+  font-weight:800;
+  font-size:13.5px;
+}
+#sChips button:hover{background:var(--lime)}
+.ped-alert{
+  margin-top:8px;
+  padding:10px 12px;
+  border:2px solid var(--ink);
+  border-radius:10px;
+  font-size:13.5px;
+  font-weight:800;
+}
+.ped-alert.warn{background:var(--rose)}
+.ped-alert.ok{background:var(--lime)}
+.consult-item{
+  padding:10px 12px;
+  border:1.5px solid var(--ink);
+  border-radius:10px;
+  background:#fff;
+  margin-top:8px;
+  font-size:13.5px;
+}
+.consult-item b{display:block;margin-bottom:2px}
+.shop-check{display:flex;align-items:center;gap:8px;flex:1;cursor:pointer}
+.shop-check input{width:auto;margin:0}
+.shop-done{text-decoration:line-through;color:var(--mute)}
+
+/* LOGIN */
+#login-screen{
+  position:fixed;
+  inset:0;
+  background:rgba(244,240,232,.97);
+  z-index:60;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+#login-screen.hidden{display:none}
+.login-box{
+  width:100%;
+  max-width:390px;
+  background:var(--card);
+  border:2px solid var(--ink);
+  border-radius:20px;
+  box-shadow:7px 7px 0 var(--ink);
+  padding:26px;
+  text-align:center;
+}
+.login-box h2{font-size:30px;font-weight:950;margin:0 0 6px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.presets button{
+  padding:14px 8px;
+  border:2px solid var(--ink);
+  border-radius:12px;
+  background:#fff;
+  font-weight:850;
+  font-size:14px;
+}
+.presets button:hover{background:var(--lime)}
+.custom-login{display:flex;gap:8px}
+.custom-login button{
+  padding:0 16px;
+  border:2px solid var(--ink);
+  border-radius:11px;
+  background:var(--coral);
+  color:#fff;
+  font-weight:900;
+}
+
+/* TOAST */
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:18px;
+  transform:translate(-50%,24px);
+  background:var(--ink);
+  color:#fff;
+  border:2px solid var(--lime);
+  padding:11px 15px;
+  border-radius:12px;
+  font-size:13.5px;
+  font-weight:800;
+  max-width:min(92vw,420px);
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s, transform .2s;
+  z-index:90;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:24px}
+
+/* PRINT REPORT */
+#print-report{display:none;color:#171717}
+#print-report .report-cover{border-bottom:4px solid #171717;padding-bottom:12px;margin-bottom:16px}
+#print-report h2{font-size:28px;font-weight:950;margin:6px 0}
+#print-report h3{font-size:16px;font-weight:900;border-bottom:2px solid #171717;padding-bottom:5px;margin:18px 0 8px}
+#print-report .report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+#print-report .metric{border:1.5px solid #171717;border-radius:8px;padding:10px;background:#fffdf7}
+#print-report .metric b{display:block;font-size:20px;font-weight:900}
+#print-report .metric span{display:block;font-size:11px;font-weight:800}
+#print-report table{width:100%;border-collapse:collapse;margin:8px 0}
+#print-report th,#print-report td{border-bottom:1px solid #d4cec2;padding:5px;text-align:left;font-size:10px;vertical-align:top}
+#print-report th{background:#d9f04b}
+#print-report .report-note{font-size:10px;color:#555;line-height:1.45}
+
+@media(max-width:640px){
+  main{padding:16px 12px 64px}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sphere-grid{grid-template-columns:1fr}
+  .ficha-grid{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .top{flex-direction:column;align-items:stretch}
+  .top-actions{justify-content:flex-start}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff!important}
+  main,#login-screen,dialog,#toast{display:none!important}
+  #print-report{display:block!important}
+  .report-section{break-inside:avoid}
+}
+/* visual novo */
+:root{--bg:#f5f4fb;--card:#fff;--ink:#24213d;--mute:#67637f;--line:#e4e1f2;--soft:#efedf9;--blue:#5b4bd6;--shadow:0 6px 20px #3a2f8a14;--radius:22px}
+body{background:var(--bg);padding-bottom:90px}
+.card,.hero,.q,.summary-item,.sphere-card{border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
+.card{padding:18px;margin-bottom:14px}
+.app-nav{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;z-index:20;margin:0!important;display:flex;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.nav-btn{flex:1;min-width:0;border:0!important;box-shadow:none!important;font-size:11px!important;padding:9px 2px!important}
+.nav-btn.active{background:#5b4bd6!important;color:#fff!important}
+.letter{background:#fff7ec;border-radius:16px;padding:16px;line-height:1.65}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;font-size:12px}
+.chart{break-inside:avoid;margin:12px 0;font-size:12px}
+.chart i{display:block;height:7px;border-radius:6px;background:#5b4bd6}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style>
+</head>
+<body>
+
+<div id="login-screen" class="hidden">
+  <div class="login-box">
+    <h2>Operação Ravi</h2>
+    <p class="sub">Quem assumiu o turno agora?</p>
+    <div class="presets">
+      <button type="button" data-user="Gabi">👩🏻 Gabi</button>
+      <button type="button" data-user="Gabriel">👨🏻 Gabriel</button>
+      <button type="button" data-user="Grazi">👩🏽 Grazi</button>
+      <button type="button" data-user="Vovó Mônica">👵🏻 Vovó Mônica</button>
+    </div>
+    <form class="custom-login" id="custom-user-form">
+      <input id="custom-user-input" placeholder="Outro nome..." required>
+      <button type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<main>
+  <header class="top">
+    <div>
+      <h1>Operação Ravi</h1>
+      <p class="top-date" id="today-date"></p>
+      <p class="sub" id="age"></p>
+    </div>
+    <div class="top-actions">
+      <button class="pill lime" id="open-ficha" type="button">🧒 Ficha Ravi</button>
+      <button class="pill" id="switch-user" type="button">👤 Cuidador</button>
+    </div>
+  </header>
+
+  <nav class="app-nav" aria-label="Navegação principal">
+    <button class="nav-btn active" data-view="dashboard" type="button">🏠 Hoje</button>
+    <button class="nav-btn" data-view="charts" type="button">📊 Análises</button>
+    <button class="nav-btn" data-view="brain" type="button">🧠 Dicas</button>
+    <button class="nav-btn" data-view="caregiver" type="button">💛 Cuidador</button>
+    <button class="nav-btn" data-view="report" type="button">📄 Relatório</button>
+  </nav>
+
+  <!-- VIEW: DASHBOARD -->
+  <section class="hero view-section" data-view="dashboard" id="hero" aria-live="polite">
+    <div class="hero-top">
+      <span class="hero-date" id="hero-date"></span>
+      <span class="hero-state" id="hState">Carregando...</span>
+    </div>
+    <div class="big" style="font-size:clamp(24px,7.5vw,40px);line-height:1.15" id="hBig">—</div>
+    <div class="hero-next" id="hNext"></div>
+    <div class="hero-alert" id="hAlert"></div>
+    <ul id="alerts" style="font-weight:700;padding-left:18px"></ul><div class="summary-grid" id="day-summary"></div>
+  </section>
+
+  <div class="view-section" data-view="dashboard">
+    <button class="sleep-main" id="toggle" type="button" disabled>Conectando...</button>
+
+    <div class="section-head">
+      <span class="section-kicker">Registrar agora (com contador do dia)</span>
+    </div>
+    <div class="grid">
+      <button class="q" data-k="mamou" type="button"><b class="count zero" data-count="mamou">0</b><i>🍼</i>Mamou</button>
+      <button class="q" data-k="refeicao" type="button"><b class="count zero" data-count="refeicao">0</b><i>🍽️</i>Comeu</button>
+      <button class="q" data-k="brincadeira" type="button"><b class="count zero" data-count="brincadeira">0</b><i>🧩</i>Brincou</button>
+      <button class="q" data-k="externa" type="button"><b class="count zero" data-count="externa">0</b><i>🌿</i>Passeou</button>
+      <button class="q" data-k="humorRavi" type="button"><b class="count zero" data-count="humorRavi">0</b><i>😊</i>Humor</button>
+      <button class="q" data-k="medicamento" type="button"><b class="count zero" data-count="medicamento">0</b><i>💊</i>Medicamentos</button>
+      <button class="q" id="open-consultas" type="button"><b class="count zero" id="consultas-count">0</b><i>🩺</i>Consultas/Vacinas</button>
+      <button class="q" id="open-shopping" type="button"><b class="count zero" id="shopping-count">0</b><i>🛒</i>Comprar</button>
+    </div>
+
+    </div>
+
+  <section class="card view-section" data-view="dashboard"><div id="mission" class="letter"></div></section>
+<section class="card view-section" data-view="dashboard">
+    <div class="card-head">
+      <div>
+        <div class="section-kicker">O que rolou</div>
+        <h2 class="card-title">✨ O que o pequeno aprontou hoje</h2>
+      </div>
+    </div>
+    <ul id="list"></ul>
+    
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;font-weight:850;font-size:13.5px">Corrigir sono esquecido</summary>
+      <form id="manual" style="display:grid;gap:8px;margin-top:10px">
+        <input type="datetime-local" id="s" required>
+        <input type="datetime-local" id="e" required>
+        <button class="sec" type="submit" style="margin:0">Salvar sono manual</button>
+      </form>
+    </details>
+  </section>
+
+  <section class="card view-section" data-view="dashboard"><h2 class="card-title">🌙 Como ele dormiu?</h2><p class="sub">Relato da noite: vira análise junto com as horas de sono.</p><div id="night"></div></section>
+<section class="card view-section" data-view="dashboard"><div class="section-kicker">Radar semanal · com a Grazi</div><h2 class="card-title">🔭 Radar do Ravi</h2><p class="sub">Dez perguntinhas, uma por vez, 1x por semana. Delas saem as missões do dia.</p><div id="assess"></div></section>
+<section class="card view-section" data-view="dashboard">
+    <div class="card-head">
+      <div>
+        <div class="section-kicker">Arquivo da família</div>
+        <h2 class="card-title">📓 Diário do Ravi</h2>
+      </div>
+      
+    </div>
+    <p class="sub">Conta o babado do dia, uma pergunta por vez. Errou? Volta e arruma.</p><div id="diary"></div></section>
+
+  <!-- VIEW: BRAIN -->
+  <section class="view-section" data-view="brain" hidden><div id="blog"></div></section>
+<section class="card view-section" data-view="caregiver" hidden><h2 class="card-title">💌 Carta pra você</h2><div id="letter" class="letter"></div></section>
+<section class="card view-section" data-view="caregiver" hidden><h2 class="card-title">📈 Sua evolução (sem enrolação)</h2><div id="evo"></div></section>
+<!-- VIEW: CAREGIVER -->
+  <section class="card view-section" data-view="caregiver" hidden>
+    <div class="section-kicker">Cuidar de quem cuida</div>
+    <h2 class="card-title" id="moodQuestion">Como você está hoje?</h2>
+    <p class="sub">Sem sermão. Marca o humor e pega o bizu pra sobreviver ao turno.</p>
+    <div class="mood-grid" id="moodGrid">
+      <button type="button" class="mood-btn" data-mood="Tranquilo">🌿 Tranquilo</button>
+      <button type="button" class="mood-btn" data-mood="Feliz e conectado">☀️ Feliz e conectado</button>
+      <button type="button" class="mood-btn" data-mood="Sobrecarregado">🫠 Sobrecarregado</button>
+      <button type="button" class="mood-btn" data-mood="Irritado">🌋 Irritado</button>
+      <button type="button" class="mood-btn" data-mood="Ansioso">🌀 Ansioso</button>
+      <button type="button" class="mood-btn" data-mood="Triste ou desanimado">🌧️ Triste ou desanimado</button>
+      <button type="button" class="mood-btn" data-mood="Culpado">🫂 Culpado</button>
+      <button type="button" class="mood-btn" data-mood="Exausto">😴 Exausto</button>
+    </div>
+    <input id="moodNote" placeholder="Contexto rápido (opcional). Ex: dormi 4h.">
+    <button class="sec" id="saveMood" type="button">Salvar e ver o plano</button>
+    <div class="mood-advice" id="moodAdvice" aria-live="polite"></div>
+    <div class="section-kicker" style="margin-top:16px">Seu humor de hoje</div>
+    <ul id="moodList"></ul>
+  </section>
+
+  <section class="card view-section" data-view="caregiver" hidden><h2 class="card-title">🎭 Temperamento: qual é a sua?</h2><div id="temp"></div></section>
+<section class="card view-section" data-view="caregiver" hidden><h2 class="card-title">🧠 Jogo de cintura emocional</h2><div id="ie"></div></section>
+<section class="card view-section" data-view="report" hidden><h2 class="card-title">📄 O dossiê completo</h2><p class="sub">Todos os registros e análises, de todos os cuidadores.</p><button class="sec" id="exportPdfQuick" type="button">Imprimir / salvar PDF</button><div id="rep-live"></div></section>
+<section class="card view-section" data-view="caregiver" hidden><h2 class="card-title">🔤 MBTI (mensal)</h2><div id="mbti"></div></section>
+<section class="card view-section" data-view="caregiver" hidden><h2 class="card-title">🎯 DISC (mensal)</h2><div id="disc"></div></section>
+<section class="card view-section" data-view="caregiver" hidden><h2 class="card-title">🖐️ Big Five (mensal)</h2><div id="big"></div></section>
+<!-- VIEW: CHARTS -->
+  <section class="card view-section" data-view="charts" hidden><h2 class="card-title">🔎 A real dos últimos 30 dias</h2><div id="analysis"></div></section>
+<section class="card view-section" data-view="charts" hidden><h2 class="card-title">🌙 Hora da cama: o que rolou x o sonho</h2><div id="chart-bed"></div></section>
+<section class="card view-section" data-view="charts" hidden>
+    <div class="section-kicker">Últimos 7 dias</div>
+    <h2 class="card-title">😴 Capotadas: sonecas, sono noturno e total por dia</h2>
+    <div class="chart-box" id="chart-sleep"></div>
+  </section>
+
+  <section class="card view-section" data-view="charts" hidden>
+    <div class="section-kicker">Últimos 7 dias</div>
+    <h2 class="card-title">😊 O humor do patrãozinho</h2>
+    <div class="chart-box" id="chart-ravi-mood"></div>
+  </section>
+
+  <section class="card view-section" data-view="charts" hidden>
+    <div class="section-kicker">Últimos 7 dias</div>
+    <h2 class="card-title">🧩 A agenda lotada do Ravi</h2>
+    <div class="chart-box" id="chart-activities"></div>
+  </section>
+
+  <section class="card view-section" data-view="charts" hidden>
+    <div class="section-kicker">Últimos 7 dias</div>
+    <h2 class="card-title">💛 Humor da equipe de apoio</h2>
+    <div class="chart-box" id="chart-caregiver-mood"></div>
+  </section>
+
+  <p class="foot"><span id="note">Conectando...</span></p>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- MODAL: EVENTOS RÁPIDOS -->
+<dialog id="sheet">
+  <div class="dlg-head">
+    <h2 id="sTitle">Registrar</h2>
+    <button class="mini-btn" id="sCancel" type="button">Fechar ✕</button>
+  </div>
+  <div class="two">
+    <input type="time" id="sTime">
+    <input id="sNote" placeholder="Obs. (opcional)">
+  </div>
+  <div id="sChips"></div>
+</dialog>
+
+<!-- MODAL: CONSULTAS -->
+<dialog id="consultas-modal">
+  <div class="dlg-head">
+    <h2>🩺 Consultas e vacinas</h2>
+    <button class="mini-btn" id="close-consultas" type="button">Fechar ✕</button>
+  </div>
+  <div class="ficha-section" style="margin-bottom:14px">
+    <label class="ficha-label" for="c-next">Próxima consulta (data e hora)</label>
+    <input type="datetime-local" id="c-next">
+    <button class="sec" id="save-next-consulta" type="button">Salvar próxima consulta</button><button class="sec" id="del-ped" type="button">🗑️ Excluir data do pediatra</button><h3>💉 Próximas vacinas</h3><input id="v-name" placeholder="Qual vacina?"><input id="v-date" type="date"><button class="sec" id="v-add" type="button">Agendar picadinha</button><ul id="v-list"></ul>
+    <div class="ped-alert warn" id="c-next-alert"></div>
+  </div>
+  <form id="consulta-form" style="display:grid;gap:8px;border-top:2px solid var(--ink);padding-top:12px">
+    <b style="font-size:15px">Registrar como foi uma consulta</b>
+    <div class="two">
+      <select id="c-kind" aria-label="Tipo de evento"><option>Consulta</option><option>Vacina</option></select><input type="date" id="c-date" required>
+      <input id="c-doc" placeholder="Pediatra / especialidade">
+    </div>
+    <textarea id="c-notes" rows="3" placeholder="Como foi a consulta? Peso, altura, vacinas, orientações..." required></textarea>
+    <button class="sec blue" type="submit" style="margin:0">Salvar registro da consulta</button>
+  </form>
+  <div style="margin-top:14px">
+    <div class="section-kicker">Histórico de consultas</div>
+    <div id="consultas-list"></div>
+  </div>
+</dialog>
+
+<!-- MODAL: COMPRAR -->
+<dialog id="shopping-modal">
+  <div class="dlg-head">
+    <h2>🛒 Lista pra falir com elegância</h2>
+    <button class="mini-btn" id="close-shopping" type="button">Fechar ✕</button>
+  </div>
+  <form id="shopping-form" style="display:flex;gap:8px;margin-bottom:12px">
+    <input id="shopping-input" placeholder="Ex: fralda G, pomada, vitamina..." required>
+    <button class="sec" type="submit" style="width:auto;margin:0;white-space:nowrap">Adicionar</button>
+  </form>
+  <ul id="shopping-list"></ul>
+</dialog>
+
+<!-- MODAL: FICHA DO RAVI -->
+<dialog id="ficha-modal">
+  <div class="dlg-head">
+    <h2>🧒 RG do chefinho</h2>
+    <button class="mini-btn" id="close-ficha" type="button">Fechar ✕</button>
+  </div>
+  <form id="ficha-form" style="display:grid;gap:12px">
+    <div class="ficha-grid">
+      <div class="full">
+        <label class="ficha-label" for="f-nome">Nome completo</label>
+        <input id="f-nome" placeholder="Nome completo do Ravi">
+      </div>
+      <div>
+        <label class="ficha-label">Idade atual (automática)</label>
+        <input id="f-idade" readonly style="background:var(--soft);font-weight:800">
+      </div>
+      <div>
+        <label class="ficha-label" for="f-sangue">Tipo sanguíneo</label>
+        <input id="f-sangue" placeholder="Ex: O+">
+      </div>
+      <div>
+        <label class="ficha-label" for="f-peso">Peso (kg)</label>
+        <input id="f-peso" placeholder="Ex: 10,8 kg">
+      </div>
+      <div>
+        <label class="ficha-label" for="f-altura">Altura (cm)</label>
+        <input id="f-altura" placeholder="Ex: 81 cm">
+      </div>
+      <div>
+        <label class="ficha-label" for="f-cpf">CPF</label>
+        <input id="f-cpf" placeholder="000.000.000-00">
+      </div>
+      <div>
+        <label class="ficha-label" for="f-rg">RG</label>
+        <input id="f-rg" placeholder="00.000.000-0">
+      </div>
+      <div class="full">
+        <label class="ficha-label" for="f-med-data">Última atualização das medidas</label>
+        <input type="date" id="f-med-data">
+      </div>
+    </div>
+    <button class="sec" type="submit" style="margin:0">Salvar ficha</button>
+    <div class="sub" id="f-status"></div>
+  </form>
+</dialog>
+
+<!-- PRINT REPORT -->
+<section id="print-report">
+  <header class="report-cover">
+    <div style="font-size:10px;font-weight:900;letter-spacing:1.4px">OPERAÇÃO RAVI · RELATÓRIO PARA CONSULTA</div>
+    <h2>Rotina, Sono e Saúde</h2>
+    <div id="rep-meta" class="report-note"></div>
+  </header><div id="rep-extra"></div>
+  <div class="report-section">
+    <h3>01 · Resumo executivo (todo o histórico)</h3>
+    <div id="rep-metrics" class="report-grid"></div>
+  </div>
+  <div class="report-section">
+    <h3>02 · Ficha e consultas</h3>
+    <div id="rep-ficha" class="report-note"></div>
+    <div id="rep-consultas" style="margin-top:8px"></div>
+  </div>
+  <div class="report-section">
+    <h3>03 · Diário de bordo</h3>
+    <div id="rep-rel"></div>
+  </div>
+  <div class="report-section">
+    <h3>04 · Humor dos cuidadores</h3>
+    <div id="rep-moods"></div>
+  </div>
+  <div class="report-section">
+    <h3>05 · Registros detalhados</h3>
+    <table>
+      <thead><tr><th>Data/hora</th><th>Tipo</th><th>Detalhe</th><th>Duração</th><th>Cuidador</th></tr></thead>
+      <tbody id="rep-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCG-2LfqGZnFgnDZxcUEaryvi7OU_cCRrA",
+  authDomain: "sono-ravi.firebaseapp.com",
+  projectId: "sono-ravi",
+  storageBucket: "sono-ravi.firebasestorage.app",
+  messagingSenderId: "1093079416201",
+  appId: "1:1093079416201:web:f733aac918aa714bfe3558",
+  measurementId: "G-LFHF2BCHNX"
+};
+
+const db = getFirestore(initializeApp(firebaseConfig));
+const sonoCol = collection(db, "sono");
+const evCol = collection(db, "eventos");
+const relCol = collection(db, "relatos");
+const emoCol = collection(db, "emocoes");
+const fichaDoc = doc(db, "config", "ficha_ravi");
+
+const BORN = new Date(2025, 8, 13);
+const USER_KEY = "sono_ravi_user";
+const MOOD_KEY = "sono_ravi_moods_local";
+const FICHA_KEY = "sono_ravi_ficha_local";
+const SHOP_KEY = "ravi_shopping_list";
+const CONSULT_KEY = "ravi_consultas_list";
+const $ = id => document.getElementById(id);
+
+let entries = [];
+let events = [];
+let relatos = {};
+let moods = [];
+let fichaData = safeJSON(FICHA_KEY, {});
+let shoppingItems = safeJSON(SHOP_KEY, []);
+let consultasList = safeJSON(CONSULT_KEY, []);
+let ready = false;
+let currentUser = localStorage.getItem(USER_KEY) || "";
+let factOffset = 0;
+let selectedMood = "";
+let toastTimer = null;
+
+function safeJSON(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; }
+  catch { return fallback; }
+}
+function saveLocal(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+const pad = n => String(n).padStart(2, "0");
+const mn = x => x * 6e4;
+const NIGHT = 4 * 36e5;
+const hm = ms => { const m = Math.max(0, Math.round(ms / 60000)); return Math.floor(m / 60) + "h" + pad(m % 60); };
+const tm = t => { const d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); };
+const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const isNight = t => { const h = new Date(t).getHours(); return h >= 18 || h < 5; };
+const endOf = e => e.end || Date.now();
+const dur = e => Math.max(0, endOf(e) - e.start);
+const isNightE = e => isNight(e.start) && dur(e) >= NIGHT;
+const bedClamp = t => { const lo = new Date(t), hi = new Date(t); lo.setHours(18,0,0,0); hi.setHours(20,30,0,0); return Math.min(Math.max(t, lo.getTime()), hi.getTime()); };
+const ageMonths = () => (Date.now() - BORN.getTime()) / (30.44 * 864e5);
+
+const OPTS = {
+  mamou: ["🍼 Mamou", ["Peito", "Mamadeira"]],
+  refeicao: ["🍽️ Comeu", ["Café", "Almoço", "Lanche", "Jantar", "Fruta"]],
+  brincadeira: ["🧩 Brincou", ["Livro", "Blocos", "Dança", "Bola", "Cesto do tesouro", "Bolhas", "Outra"]],
+  externa: ["🌿 Passeou", ["Parquinho", "Passeio", "Sol no quintal", "Piscina", "Outra"]],
+  humorRavi: ["😊 Humor do Ravi", ["Alegre", "Tranquilo", "Curioso", "Irritado", "Triste", "Agitado", "Sonolento", "Birra"]],
+  medicamento: ["💊 Medicamentos", ["Medicamento", "Vitamina / suplemento", "Vacina", "Dose esquecida"]]
+};
+
+const FACTS = [
+  { tag: "Vínculo", txt: "Ele chama; você responde. Essas trocas criam segurança e turbinam o cérebro.", tip: "Na prática: chegue perto, olhe nos olhos e responda com calma." },
+  { tag: "Linguagem", txt: "Conversar com o bebê (mesmo quando ele só responde 'bá!') expande o vocabulário.", tip: "Na prática: narre o que vocês estão fazendo sem falar tudo no diminutivo." },
+  { tag: "Brincadeira", txt: "Repetir a mesma brincadeira 20 vezes não é teimosia — é o cérebro consolidando aprendizado.", tip: "Na prática: ofereça 2 objetos seguros e siga a curiosidade do Ravi." },
+  { tag: "Emoções", txt: "Bebê não tem freio emocional pronto. Ele pega emprestada a sua calma.", tip: "Na prática: fale baixo, acolha o sentimento e mantenha o limite simples." },
+  { tag: "Sono", txt: "Previsibilidade ajuda a desligar o modo turbo. É no sono que a memória fixa tudo.", tip: "Na prática: repita o combo banho, luz baixa, livro e cama." }
+];
+
+const IDEAS = {
+  ativa: ["Role uma bola grande de um lado para o outro. Sem campeonato.", "Coloque três objetos seguros e deixe o Ravi escolher.", "Brinque de imitar palmas, beijo ou tchau."],
+  calma: ["Abra um livro de figuras, aponte e espere a reação dele.", "Empilhe blocos grandes e deixe ele derrubar (é ciência!).", "Menos barulho, uma brincadeira e atenção inteira."],
+  noite: ["Baixe a luz e encerre as brincadeiras agitadas.", "Repita o livro ou a música de sempre. Tela? Melhor não.", "Ambiente calmo para avisar o cérebro que a balada fechou."],
+  cansado: ["Reduza estímulos agora. Priorize o sono antes que vire vulcão."],
+  dormindo: ["Ravi dormiu. Você também é gente — beba água e respire."]
+};
+
+/* ---------- NAV ---------- */
+function showView(view) {
+  document.querySelectorAll(".view-section").forEach(el => {
+    el.hidden = el.dataset.view !== view;
+  });
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === view);
+  });
+  if (view === "charts") renderCharts();
+  setTimeout(extra);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => showView(b.dataset.go)));
+
+/* ---------- LOGIN ---------- */
+function setUser(name) {
+  currentUser = name.trim();
+  if (currentUser) {
+    localStorage.setItem(USER_KEY, currentUser);
+    $("switch-user").textContent = "👤 " + currentUser;
+    $("login-screen").classList.add("hidden");
+    updateMoodQuestion();
+  } else {
+    $("login-screen").classList.remove("hidden");
+  }
+}
+document.querySelectorAll(".presets button").forEach(b => b.onclick = () => setUser(b.dataset.user));
+$("custom-user-form").onsubmit = ev => {
+  ev.preventDefault();
+  if ($("custom-user-input").value.trim()) {
+    setUser($("custom-user-input").value);
+    ev.target.reset();
+  }
+};
+$("switch-user").onclick = () => $("login-screen").classList.remove("hidden");
+setUser(currentUser);
+
+/* ---------- HERO & SUMMARY ---------- */
+function judge(e, done, W, win) {
+  const p = done.filter(x => x.end <= e.start).pop();
+  if (!p || e.start - p.end > 20 * 36e5) return null;
+  const aw = e.start - p.end;
+  const k = done.filter(x => x.end <= e.start);
+  let idx = 0;
+  for (let i = k.length - 1; i >= 0 && !isNightE(k[i]); i--) idx++;
+  const night = isNight(e.start);
+  const w = night ? W[W.length - 1] : win(idx);
+  let l = "ok", t;
+  if (aw < w[0] - mn(10)) { l = "warn"; t = "Foi cedo: acordado há só " + hm(aw) + " (mín. " + hm(w[0]) + "). Risco de soneca curta."; }
+  else if (aw > w[1] + mn(15)) { l = aw > w[1] + mn(45) ? "bad" : "warn"; t = "Passou do ponto: acordado há " + hm(aw) + " (máx. " + hm(w[1]) + "). Efeito vulcão ativado."; }
+  else t = "Na mosca! Acordado há " + hm(aw) + ".";
+  if (night) {
+    const hh = new Date(e.start).getHours();
+    if (hh >= 21 || hh < 5) { if (l === "ok") l = "warn"; t += " Dormiu tarde (ideal: 19h–20h)."; }
+  }
+  return [l, t];
+}
+
+function renderHeroAndSummary() {
+  const now = Date.now(), d = new Date(now);
+  const dateFull = d.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+  $("today-date").textContent = dateFull;
+  $("hero-date").textContent = d.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "short" });
+
+  const m = ageMonths(), two = m < 17, h = d.getHours();
+  const W = (two ? [[150,195],[180,225],[210,240]] : [[270,330],[330,360]]).map(w => w.map(mn));
+  const win = i => W[Math.min(i, W.length - 1)];
+  const S = entries.filter(e => e.start).sort((a, b) => a.start - b.start);
+  const open = S.find(e => !e.end), done = S.filter(e => e.end), last = done[done.length - 1];
+  const nw = done.filter(isNightE).pop();
+  const napsSinceNight = nw ? done.filter(e => e.start >= nw.end && !isNightE(e)) : [];
+
+  let lv = "ok", state = "Sem dados ainda", big = "—", next = "", alert = "Aperta o botão ali embaixo quando o Ravi capotar.";
+
+  if (open) {
+    const j = judge(open, done, W, win), el = now - open.start;
+    state = "Capotou! 😴 (não respira forte)";
+    big = hm(el);
+    alert = j ? j[1] : "Sono em andamento. Aproveita o silêncio!";
+    if (j) lv = j[0];
+    if (isNight(open.start)) next = "Previsão de despertar: perto de " + tm(open.start + 11 * 36e5);
+    else {
+      next = "Deve acordar entre " + tm(open.start + mn(60)) + " e " + tm(open.start + mn(90));
+      if (el > mn(120)) { lv = "warn"; alert = "Mais de 2h de soneca! Acorda com carinho senão a noite vira rave."; }
+    }
+  } else if (last) {
+    const aw = now - last.end;
+    let left = (two ? 2 : 1) - napsSinceNight.length;
+    if (h >= 16) left = 0;
+    const lastNap = napsSinceNight[napsSinceNight.length - 1];
+    state = "Acordado e operando ☀️";
+    big = hm(aw);
+    if (left > 0) {
+      const w = win(napsSinceNight.length);
+      next = "Próxima soneca: " + tm(last.end + w[0]) + " até " + tm(last.end + w[1]);
+      if (aw < w[0] - mn(30)) alert = "Tudo sob controle. Bateria ainda carregada.";
+      else if (aw < w[0]) alert = "Vai baixando o ritmo: a janela está quase abrindo.";
+      else if (aw <= w[1]) alert = "⏰ Janela aberta! Leva pro berço agora ou chora depois.";
+      else {
+        lv = aw > w[1] + mn(30) ? "bad" : "warn";
+        alert = "Modo zumbi ativado! Soneca já e cama mais cedo (perto de " + tm(bedClamp(now + mn(270))) + ").";
+      }
+    } else {
+      const w = W[W.length - 1];
+      const A = bedClamp(last.end + w[0]), B = Math.max(A, bedClamp(last.end + w[1]));
+      next = B - A < mn(10) ? "Sono noturno: perto de " + tm(A) : "Sono noturno: " + tm(A) + " a " + tm(B);
+      if (lastNap && dur(lastNap) < mn(45)) alert = "Soneca curta (" + hm(dur(lastNap)) + "). Antecipa a cama para perto de " + tm(bedClamp(last.end + mn(195))) + ".";
+      else if (now < A - mn(60)) alert = "Reta final: rango no horário e calma na alma.";
+      else if (now <= B) alert = "🌙 Hora oficial de desligar a criança.";
+      else if (now > B + mn(45) || h >= 21) { lv = "bad"; alert = "Passou e muito! Banho vapt-vupt e cama agora."; }
+      else { lv = "warn"; alert = "Tá ficando tarde. Começa o ritual antes que ele vire o Hulk."; }
+    }
+  }
+
+  $("hero").className = "hero view-section " + lv;
+  $("hState").textContent = state;
+  $("hBig").textContent = open ? "Ravi está dormindo há " + clock(now - open.start) + " horas" : last ? "Ravi está acordado há " + clock(now - last.end) + " horas" : "Nada de sono anotado. Cadê a fofoca?";
+  const al = [], np = napsSinceNight.length;
+  if (last && !open) {
+    const w = win(np), aw = now - last.end, end = W[W.length - 1];
+    const bed = bedClamp(last.end + end[0]), early = !np || napsSinceNight.reduce((a, e) => a + dur(e), 0) < mn(90);
+    al.push("Janela do sono: " + clock(w[0]) + " a " + clock(w[1]) + (aw > w[1] ? " — VENCEU há "  + clock(aw - w[1]) : aw >= w[0] ? " — ABERTA agora" : " — abre às " + tm(last.end + w[0])));
+    if (!np && h >= 14) al.push("⚠️ Zero soneca hoje. Segura o foguete.");
+    al.push("🛏️ Hora de ir pra cama: " + tm(early && h >= 14 ? Math.max(bed - mn(30), new Date(now).setHours(18, 0, 0, 0)) : bed));
+    if (early && h >= 14) al.push("⏰ Dormiu pouco: cama mais cedo, sem negociação");
+    if (h >= 18 && now >= bed) al.push("🚨 CAMA. AGORA. Fecha o circo.");
+  }
+  $("alerts").innerHTML = al.map(x => "<li>" + x + "</li>").join("");
+  $("hNext").textContent = next;
+  $("hAlert").textContent = alert;
+
+  const dayStart = new Date(d); dayStart.setHours(0,0,0,0);
+  const ds = dayStart.getTime();
+  const todaySleep = entries.filter(e => e.start < now && endOf(e) > ds);
+  const todayDone = todaySleep.filter(e => e.end);
+  const wakeToday = todayDone.filter(e => e.end >= ds).sort((a, b) => a.end - b.end)[0];
+  const napsToday = todayDone.filter(e => !isNightE(e) && e.start >= ds);
+  const napMs = napsToday.reduce((sum, e) => sum + dur(e), 0);
+  const totalMs = todaySleep.reduce((sum, e) => sum + Math.max(0, Math.min(endOf(e), now) - Math.max(e.start, ds)), 0);
+
+  const nextPed = fichaData.pediatra ? new Date(fichaData.pediatra) : null;
+  const pedOk = nextPed && nextPed.getTime() >= now - 864e5;
+  const pedTxt = nextPed ? (pedOk ? nextPed.toLocaleDateString("pt-BR") + " " + tm(nextPed) : "⚠️ Vencida") : "📅 Agendar";
+
+  const box = $("day-summary");
+  box.textContent = "";
+  [
+    ["Acordou hoje", wakeToday ? tm(wakeToday.end) : "—", false],
+    ["Janela atual", (!open && last) ? hm(now - last.end) : (open ? "Dormindo" : "—"), false],
+    ["Sonecas hoje", napsToday.length + " · " + hm(napMs), false],
+    ["Total dormido", hm(totalMs), false],
+    ["Pediatra", pedTxt, !pedOk],
+    ["Vacina", nextVac(), !(fichaData.vacinas || []).length],
+    ["Comprar", shoppingItems.filter(x => !x.done).length + " item(ns)", false]
+  ].forEach(([lbl, val, isAlert]) => {
+    const el = document.createElement("div");
+    el.className = "summary-item" + (isAlert ? " alert-item" : "");
+    el.innerHTML = "<small></small><b></b>";
+    el.querySelector("small").textContent = lbl;
+    el.querySelector("b").textContent = val;
+    box.appendChild(el);
+  });
+}
+
+function renderCounts() {
+  const td = dayKey(Date.now());
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const k = el.dataset.count;
+    const n = events.filter(e => e.k === k && dayKey(e.t) === td).length;
+    el.textContent = n;
+    el.classList.toggle("zero", n === 0);
+  });
+  const pending = shoppingItems.filter(x => !x.done).length;
+  $("shopping-count").textContent = pending;
+  $("shopping-count").classList.toggle("zero", pending === 0);
+  const cCount = consultas().length;
+  $("consultas-count").textContent = cCount;
+  $("consultas-count").classList.toggle("zero", cCount === 0);
+}
+
+/* ---------- BRAIN ---------- */
+function renderFact() { return;
+  const doy = Math.floor(Date.now() / 864e5);
+  const f = FACTS[(doy + factOffset) % FACTS.length];
+  $("factTag").textContent = f.tag;
+  $("factTxt").textContent = f.txt;
+  $("factTip").innerHTML = "<strong>Na prática:</strong>";
+  $("factTip").appendChild(document.createTextNode(" " + f.tip.replace(/^Na prática:\s*/i, "")));
+
+  const open = entries.find(e => !e.end);
+  const h = new Date().getHours();
+  const mode = open ? "dormindo" : (h >= 20 ? "cansado" : (h >= 18 ? "noite" : "ativa"));
+  const arr = IDEAS[mode];
+  const idea = arr[(doy + factOffset) % arr.length];
+  $("idea").innerHTML = "<strong>Ideia para agora</strong>";
+  const p = document.createElement("p");
+  p.style.margin = "0";
+  p.textContent = idea;
+  $("idea").appendChild(p);
+}
+
+
+/* ---------- DAY PLAN & TIMELINE ---------- */
+function updateDailyPlan() {
+  const box = $("dayPlan");
+  const first = (currentUser || "Cuidador").trim().split(/\s+/)[0];
+  const open = entries.find(e => !e.end);
+  const h = new Date().getHours();
+  let title = "Missão do próximo bloco", actions = [];
+  if (open) {
+    title = "Ravi dormiu. Você também existe.";
+    actions = ["Beba água e faça uma pausa real.", "Se quiser, registre só o que faltou.", "Evite transformar o descanso em faxina infinita."];
+  } else if (h >= 18) {
+    title = "Modo pouso ativado.";
+    actions = ["Luz baixa e menos barulho.", "Higiene, livro ou música calma e cama.", "Jantar leve e sem telas."];
+  } else {
+    title = "Plano rápido para " + first;
+    actions = ["Uma brincadeira simples de chão ou livrinho.", "Água disponível e lanche/refeição no horário.", "Olho no primeiro bocejo para não perder a janela."];
+  }
+  box.textContent = "";
+  const k = document.createElement("div");
+  k.className = "section-kicker";
+  k.style.color = "#171717";
+  k.textContent = "CONSELHO DO DIA";
+  const h3 = document.createElement("h3"); h3.textContent = title;
+  const ol = document.createElement("ol");
+  actions.forEach(a => { const li = document.createElement("li"); li.textContent = a; ol.appendChild(li); });
+  box.append(k, h3, ol);
+}
+
+function timeline() {
+  const td = dayKey(Date.now()), items = [];
+  entries.forEach(e => { if (dayKey(e.start) === td || dayKey(endOf(e)) === td) items.push({ t: e.start, s: e }); });
+  events.forEach(e => { if (dayKey(e.t) === td) items.push({ t: e.t, v: e }); });
+  items.sort((a, b) => b.t - a.t);
+  const ul = $("list");
+  ul.textContent = "";
+  if (!items.length) {
+    const li = document.createElement("li");
+    li.style.color = "var(--mute)";
+    li.textContent = "Silêncio absoluto. Ninguém anotou nada hoje ainda.";
+    ul.appendChild(li);
+    return;
+  }
+  items.forEach(it => {
+    const li = document.createElement("li");
+    const span = document.createElement("span");
+    const e = it.s || it.v;
+    if (it.s) {
+      span.textContent = (isNightE(e) || isNight(e.start) ? "🌙 " : "☀️ ") + tm(e.start) + " → " + (e.end ? tm(e.end) : "agora") + " · " + hm(dur(e));
+    } else {
+      const icon = OPTS[e.k]?.[0]?.split(" ")[0] || "•";
+      span.textContent = icon + " " + tm(e.t) + " " + e.label + (e.note ? " · " + e.note : "");
+    }
+    if (e.by) {
+      const b = document.createElement("span");
+      b.className = "who";
+      b.textContent = e.endedBy && e.endedBy !== e.by ? e.by + "/" + e.endedBy : e.by;
+      span.appendChild(b);
+    }
+    const del = document.createElement("button");
+    del.className = "del-btn";
+    del.textContent = "×";
+    del.onclick = async () => {
+      if (confirm("Apagar este registro para toda a família?")) {
+        await deleteDoc(doc(db, it.s ? "sono" : "eventos", e.id));
+      }
+    };
+    const ed = document.createElement("button");
+    ed.className = "del-btn"; ed.textContent = "✏️";
+    ed.onclick = () => editRec(it.s ? "sono" : "eventos", e);
+    li.append(span, ed, del);
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- SLEEP & EVENTS ACTIONS ---------- */
+$("toggle").onclick = async () => {
+  if (!currentUser) { setUser(""); return; }
+  $("toggle").disabled = true;
+  try {
+    const open = entries.find(e => !e.end);
+    if (open) {
+      await updateDoc(doc(db, "sono", open.id), { end: Date.now(), endedBy: currentUser });
+      showToast("☀️ " + currentUser + " registrou que o Ravi acordou!");
+    } else {
+      await addDoc(sonoCol, { start: Date.now(), end: null, by: currentUser });
+      showToast("😴 " + currentUser + " apagou o Ravi. Silêncio no templo!");
+    }
+  } catch {
+    showToast("Erro ao salvar. Confira sua conexão.");
+  }
+  $("toggle").disabled = false;
+};
+
+$("manual").onsubmit = async ev => {
+  ev.preventDefault();
+  if (!currentUser) { setUser(""); return; }
+  const s = new Date($("s").value).getTime(), e = new Date($("e").value).getTime();
+  if (!(e > s)) { showToast("Ele não pode acordar antes de dormir, né?"); return; }
+  await addDoc(sonoCol, { start: s, end: e, by: currentUser });
+  ev.target.reset();
+  ev.target.closest("details").open = false;
+  showToast("⏱️ Sono manual salvo!");
+};
+
+let sk = null;
+document.querySelectorAll(".q[data-k]").forEach(b => b.addEventListener("click", () => {
+  if (!currentUser) { setUser(""); return; }
+  sk = b.dataset.k;
+  $("sTitle").textContent = OPTS[sk][0];
+  const box = $("sChips"); box.textContent = "";
+  OPTS[sk][1].forEach(o => {
+    const c = document.createElement("button");
+    c.type = "button";
+    c.textContent = o;
+    c.onclick = () => saveEv(o);
+    box.appendChild(c);
+  });
+  const n = new Date();
+  $("sTime").value = pad(n.getHours()) + ":" + pad(n.getMinutes());
+  $("sNote").value = "";
+  $("sheet").showModal();
+}));
+
+async function saveEv(label) {
+  const [hh, mi] = $("sTime").value.split(":").map(Number);
+  const d = new Date(); d.setHours(hh, mi, 0, 0);
+  let t = d.getTime(); if (t > Date.now() + 6e4) t -= 864e5;
+  try {
+    await addDoc(evCol, { t, k: sk, label, note: $("sNote").value.trim(), by: currentUser });
+    showToast("✅ Registrado: " + label);
+  } catch {
+    showToast("Erro ao salvar o registro.");
+  }
+  $("sheet").close();
+}
+$("sCancel").onclick = () => $("sheet").close();
+
+/* ---------- CAREGIVER MOOD ---------- */
+function updateMoodQuestion() {
+  const first = currentUser ? currentUser.trim().split(/\s+/)[0] : "Cuidador";
+  $("moodQuestion").textContent = first + ", e esse humor, vai bem ou vai mal?";
+}
+function showMoodAdvice(mood) {
+  const map = {
+    "Tranquilo": ["Ótimo. Aproveita a paz sem inventar problema.", ["Solte os ombros e respire fundo 3 vezes.", "Curta 5 minutos de brincadeira leve com o Ravi."]],
+    "Feliz e conectado": ["Fase boa! Guarde essa memória.", ["Celular de lado por 5 minutos.", "Registre uma pérola no diário."]],
+    "Sobrecarregado": ["Sua cabeça abriu 37 abas. Feche 36.", ["Resolva só a próxima necessidade do Ravi.", "Peça uma ajuda concreta para alguém."]],
+    "Irritado": ["Modo segurança, não modo debate.", ["Coloque o Ravi em local seguro.", "Solte o ar devagar 10 vezes antes de voltar."]],
+    "Ansioso": ["Volta pro agora.", ["Nomeie 5 coisas que você vê.", "Escolha uma tarefa pequena pros próximos 5 min."]],
+    "Triste ou desanimado": ["Hoje não precisa render, precisa atravessar com cuidado.", ["Beba água e coma algo.", "Mande mensagem para alguém de confiança."]],
+    "Culpado": ["Culpa não é máquina do tempo.", ["Pergunte se foi erro real ou exigência de perfeição.", "Acolha o Ravi e siga em frente."]],
+    "Exausto": ["Bateria em 2%.", ["Cheque o básico: água, comida e banheiro.", "Negocie uma troca de 10 minutos se possível."]]
+  };
+  const [lead, steps] = map[mood] || map["Sobrecarregado"];
+  const box = $("moodAdvice");
+  box.textContent = "";
+  const h = document.createElement("h3"); h.textContent = "Plano de 1 minuto";
+  const p = document.createElement("p"); p.textContent = lead; p.style.margin = "0 0 6px";
+  const ol = document.createElement("ol");
+  steps.forEach(s => { const li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+  box.append(h, p, ol);
+  box.classList.add("show");
+}
+function renderMoods() {
+  const ul = $("moodList"); ul.textContent = "";
+  const td = dayKey(Date.now());
+  const mine = moods.filter(m => (m.by || "").toLowerCase() === currentUser.toLowerCase() && dayKey(m.t) === td).sort((a, b) => b.t - a.t);
+  if (!mine.length) {
+    const li = document.createElement("li"); li.style.color = "var(--mute)";
+    li.textContent = "Nenhum humor registrado hoje ainda."; ul.appendChild(li); return;
+  }
+  mine.forEach(m => {
+    const li = document.createElement("li");
+    li.textContent = tm(m.t) + " · " + m.mood + (m.note ? " — " + m.note : "");
+    const ed = document.createElement("button"); ed.className = "del-btn"; ed.textContent = "🗑️"; ed.setAttribute("aria-label", "Excluir humor");
+    ed.onclick = async () => {
+      if (!confirm("Apagar esse humor? Sem volta.")) return;
+      if (String(m.id).startsWith("local-")) { moods = moods.filter(x => x !== m); saveLocal(MOOD_KEY, moods); renderMoods(); }
+      else await deleteDoc(doc(db, "emocoes", m.id));
+    };
+    li.appendChild(ed);
+    ul.appendChild(li);
+  });
+}
+document.querySelectorAll(".mood-btn").forEach(b => b.onclick = () => {
+  selectedMood = b.dataset.mood;
+  document.querySelectorAll(".mood-btn").forEach(x => x.classList.toggle("active", x === b));
+});
+$("saveMood").onclick = async () => {
+  if (!currentUser) { setUser(""); return; }
+  if (!selectedMood) { showToast("Escolha um humor primeiro!"); return; }
+  const rec = { t: Date.now(), mood: selectedMood, note: $("moodNote").value.trim(), by: currentUser };
+  try { await addDoc(emoCol, rec); }
+  catch {
+    moods.push({ id: "local-" + Date.now(), ...rec });
+    saveLocal(MOOD_KEY, moods);
+    renderMoods();
+  }
+  showMoodAdvice(selectedMood);
+  $("moodNote").value = "";
+  showToast("💛 Humor salvo!");
+};
+
+/* ---------- SHOPPING LIST ---------- */
+function renderShopping() {
+  const ul = $("shopping-list"); ul.textContent = "";
+  if (!shoppingItems.length) {
+    const li = document.createElement("li"); li.style.color = "var(--mute)";
+    li.textContent = "Lista vazia. Estoque em dia!"; ul.appendChild(li);
+  }
+  shoppingItems.forEach((item, i) => {
+    const li = document.createElement("li");
+    const lbl = document.createElement("label"); lbl.className = "shop-check";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!item.done;
+    cb.onchange = () => { shoppingItems[i].done = cb.checked; saveShopping(); };
+    const txt = document.createElement("span"); txt.textContent = item.text;
+    if (item.done) txt.className = "shop-done";
+    lbl.append(cb, txt);
+    const del = document.createElement("button"); del.className = "del-btn"; del.textContent = "×";
+    del.onclick = () => { shoppingItems.splice(i, 1); saveShopping(); };
+    const ed = document.createElement("button"); ed.className = "del-btn"; ed.textContent = "✏️";
+    ed.onclick = () => { const v = prompt("Item:", item.text); if (v) { item.text = v; saveShopping(); } };
+    li.append(lbl, ed, del);
+    ul.appendChild(li);
+  });
+  renderCounts();
+  renderHeroAndSummary();
+}
+function saveShopping() { saveLocal(SHOP_KEY, shoppingItems); renderShopping(); }
+$("open-shopping").onclick = () => { renderShopping(); $("shopping-modal").showModal(); };
+$("close-shopping").onclick = () => $("shopping-modal").close();
+$("shopping-form").onsubmit = e => {
+  e.preventDefault();
+  const v = $("shopping-input").value.trim();
+  if (!v) return;
+  shoppingItems.push({ text: v, done: false });
+  $("shopping-input").value = "";
+  saveShopping();
+};
+
+/* ---------- CONSULTAS ---------- */
+function renderConsultas() {
+  $("c-next").value = fichaData.pediatra || "";
+  const alertBox = $("c-next-alert");
+  if (!fichaData.pediatra) {
+    alertBox.className = "ped-alert warn";
+    alertBox.textContent = "⚠️ Sem próxima consulta marcada!";
+  } else {
+    const dt = new Date(fichaData.pediatra);
+    const diff = Math.ceil((dt.getTime() - Date.now()) / 864e5);
+    const fmt = dt.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    if (diff < 0) { alertBox.className = "ped-alert warn"; alertBox.textContent = "⚠️ A data (" + fmt + ") já passou. Agende a próxima!"; }
+    else if (diff === 0) { alertBox.className = "ped-alert ok"; alertBox.textContent = "📅 Consulta HOJE às " + tm(dt) + "!"; }
+    else { alertBox.className = "ped-alert ok"; alertBox.textContent = "✅ Próxima consulta: " + fmt + " (em " + diff + " dia(s))."; }
+  }
+
+  listConsultas();
+}
+$("open-consultas").onclick = () => {
+  $("c-date").value = ymd(Date.now());
+  renderConsultas();
+  $("consultas-modal").showModal();
+};
+$("close-consultas").onclick = () => $("consultas-modal").close();
+$("save-next-consulta").onclick = async () => {
+  fichaData.pediatra = $("c-next").value;
+  fichaData.updated = Date.now();
+  fichaData.by = currentUser || "Cuidador";
+  saveLocal(FICHA_KEY, fichaData);
+  try { await setDoc(fichaDoc, fichaData); } catch {}
+  renderConsultas();
+  renderHeroAndSummary();
+  showToast("🩺 Próxima consulta atualizada!");
+};
+$("consulta-form").onsubmit = e => {
+  e.preventDefault();
+  put("c-" + Date.now(), { type: "consulta", t: Date.now(), kind: $("c-kind").value, date: $("c-date").value, doc: $("c-doc").value.trim(), notes: $("c-notes").value.trim(), by: currentUser || "Cuidador" });
+  e.target.reset();
+  $("c-date").value = ymd(Date.now());
+  renderConsultas();
+  renderCounts();
+  showToast("🩺 Registro da consulta salvo!");
+};
+
+/* ---------- FICHA DO RAVI ---------- */
+function fillFichaForm() {
+  const m = ageMonths();
+  $("f-idade").value = Math.floor(m) + " meses e " + Math.floor((m % 1) * 30) + " dias";
+  $("f-nome").value = fichaData.nome || "";
+  $("f-sangue").value = fichaData.sangue || "";
+  $("f-peso").value = fichaData.peso || "";
+  $("f-altura").value = fichaData.altura || "";
+  $("f-cpf").value = fichaData.cpf || "";
+  $("f-rg").value = fichaData.rg || "";
+  $("f-med-data").value = fichaData.medData || "";
+  $("f-status").textContent = fichaData.updated ? "Atualizado em " + new Date(fichaData.updated).toLocaleString("pt-BR") : "";
+}
+$("open-ficha").onclick = () => { fillFichaForm(); $("ficha-modal").showModal(); };
+$("close-ficha").onclick = () => $("ficha-modal").close();
+$("ficha-form").onsubmit = async ev => {
+  ev.preventDefault();
+  fichaData = {
+    ...fichaData,
+    nome: $("f-nome").value.trim(),
+    sangue: $("f-sangue").value.trim(),
+    peso: $("f-peso").value.trim(),
+    altura: $("f-altura").value.trim(),
+    cpf: $("f-cpf").value.trim(),
+    rg: $("f-rg").value.trim(),
+    medData: $("f-med-data").value,
+    updated: Date.now(),
+    by: currentUser || "Cuidador"
+  };
+  saveLocal(FICHA_KEY, fichaData);
+  try { await setDoc(fichaDoc, fichaData); showToast("✅ Ficha salva e sincronizada!"); }
+  catch { showToast("💾 Ficha salva neste aparelho!"); }
+  fillFichaForm();
+};
+
+/* ---------- CHARTS ---------- */
+function svgBars(hostId, labels, series, colors) {
+  const host = $(hostId); if (!host) return;
+  host.textContent = "";
+  const w = 680, h = 220, left = 36, right = 14, top = 18, bottom = 34;
+  const plotW = w - left - right, plotH = h - top - bottom;
+  const maxVal = Math.max(1, ...series.flatMap(s => s.values));
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxVal * i) / 4;
+    const yy = top + plotH - (val / maxVal) * plotH;
+    const line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", left); line.setAttribute("x2", w - right);
+    line.setAttribute("y1", yy); line.setAttribute("y2", yy);
+    line.setAttribute("stroke", "#e6e0d4");
+    svg.appendChild(line);
+    const lbl = document.createElementNS(ns, "text");
+    lbl.setAttribute("x", left - 6); lbl.setAttribute("y", yy + 4);
+    lbl.setAttribute("text-anchor", "end"); lbl.setAttribute("font-size", "10");
+    lbl.setAttribute("fill", "#666"); lbl.textContent = Number.isInteger(maxVal) ? Math.round(val) : val.toFixed(1);
+    svg.appendChild(lbl);
+  }
+
+  const groupW = plotW / Math.max(1, labels.length);
+  labels.forEach((lab, i) => {
+    const gx = left + i * groupW + 4;
+    const bw = Math.max(6, Math.min(26, (groupW - 10) / Math.max(1, series.length) - 2));
+    series.forEach((ser, j) => {
+      const val = ser.values[i] || 0;
+      const barH = (val / maxVal) * plotH;
+      const rect = document.createElementNS(ns, "rect");
+      rect.setAttribute("x", gx + j * (bw + 2));
+      rect.setAttribute("y", top + plotH - barH);
+      rect.setAttribute("width", bw);
+      rect.setAttribute("height", Math.max(1, barH));
+      rect.setAttribute("fill", colors[j % colors.length]);
+      rect.setAttribute("rx", "3");
+      rect.setAttribute("stroke", "#171717");
+      rect.setAttribute("stroke-width", "1");
+      svg.appendChild(rect);
+    });
+    const t = document.createElementNS(ns, "text");
+    t.setAttribute("x", left + i * groupW + groupW / 2);
+    t.setAttribute("y", h - 10);
+    t.setAttribute("text-anchor", "middle");
+    t.setAttribute("font-size", "11");
+    t.setAttribute("font-weight", "700");
+    t.textContent = lab;
+    svg.appendChild(t);
+  });
+  host.appendChild(svg);
+
+  const leg = document.createElement("div"); leg.className = "legend";
+  series.forEach((ser, j) => {
+    const sp = document.createElement("span");
+    const dt = document.createElement("i"); dt.className = "dot"; dt.style.background = colors[j % colors.length];
+    sp.append(dt, document.createTextNode(ser.name));
+    leg.appendChild(sp);
+  });
+  host.appendChild(leg);
+}
+
+function renderCharts() {
+  analysis();
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i); d.setHours(0,0,0,0);
+    const ds = d.getTime(), de = ds + 864e5;
+    const sleeps = entries.filter(e => e.start < de && endOf(e) > ds);
+    const night = sleeps.filter(e => isNight(e.start) && dur(e) >= NIGHT);
+    const nap = sleeps.filter(e => !night.includes(e));
+    const clip = e => Math.max(0, Math.min(endOf(e), de) - Math.max(e.start, ds));
+    days.push({
+      key: dayKey(d),
+      label: pad(d.getDate()) + "/" + pad(d.getMonth() + 1),
+      night: night.reduce((a, e) => a + clip(e), 0) / 36e5,
+      nap: nap.reduce((a, e) => a + clip(e), 0) / 36e5
+    });
+  }
+
+  svgBars("chart-sleep", days.map(d => d.label), [
+    { name: "Sono noturno (h)", values: days.map(d => Number(d.night.toFixed(1))) },
+    { name: "Sonecas (h)", values: days.map(d => Number(d.nap.toFixed(1))) },
+    { name: "Total (h)", values: days.map(d => Number((d.night + d.nap).toFixed(1))) }
+  ], ["#315bff", "#ffd36a", "#ff5b3d"]);
+
+  const raviMoodLabels = OPTS.humorRavi[1];
+  const cutoff = Date.now() - 30 * 864e5;
+  svgBars("chart-ravi-mood", raviMoodLabels.map(x => x.slice(0, 7)), [
+    { name: "Registros (30d)", values: raviMoodLabels.map(m => events.filter(e => e.k === "humorRavi" && e.label === m && e.t >= cutoff).length) }
+  ], ["#d9f04b"]);
+
+  const actKeys = ["mamou", "refeicao", "brincadeira", "externa", "medicamento"];
+  svgBars("chart-activities", days.map(d => d.label), actKeys.map(k => ({
+    name: OPTS[k][0].replace(/^[^\s]+\s/, ""),
+    values: days.map(d => events.filter(e => e.k === k && dayKey(e.t) === d.key).length)
+  })), ["#ff5b3d", "#315bff", "#d9f04b", "#ffd36a", "#9b87f5"]);
+
+  const cgLabels = [...new Set(moods.filter(m => m.t >= cutoff).map(m => m.mood))];
+  if (!cgLabels.length) {
+    $("chart-caregiver-mood").innerHTML = "<p class='sub' style='margin:0'>Nenhum humor de cuidador registrado nos últimos 30 dias.</p>";
+  } else {
+    svgBars("chart-caregiver-mood", cgLabels.map(x => x.slice(0, 9)), [
+      { name: "Check-ins (30d)", values: cgLabels.map(mt => moods.filter(m => m.mood === mt && m.t >= cutoff).length) }
+    ], ["#ff5b3d"]);
+  }
+}
+
+/* ---------- PDF REPORT ---------- */
+function renderReport() {
+  const now = Date.now(), cutoff = 0;
+  const closed = entries.filter(e => e.start >= cutoff && e.end && e.end > e.start);
+  const night = closed.filter(isNightE);
+  const naps = closed.filter(e => !isNightE(e));
+  const recentEv = events.filter(e => e.t >= cutoff);
+  const recentMoods = moods.filter(m => m.t >= cutoff);
+
+  $("rep-meta").textContent = "Gerado em " + new Date(now).toLocaleString("pt-BR") + " · Idade: " + $("age").textContent;
+  const metrics = $("rep-metrics"); metrics.textContent = "";
+  [
+    ["Noites registradas", String(night.length)],
+    ["Sonecas registradas", String(naps.length)],
+    ["Eventos de rotina", String(recentEv.length)]
+  ].forEach(([l, v]) => {
+    const d = document.createElement("div"); d.className = "metric";
+    d.innerHTML = "<b>" + v + "</b><span>" + l + "</span>";
+    metrics.appendChild(d);
+  });
+
+  $("rep-ficha").textContent = "Nome: " + (fichaData.nome || "—") + " · Sangue: " + (fichaData.sangue || "—") + " · Peso: " + (fichaData.peso || "—") + " · Altura: " + (fichaData.altura || "—") + " · Próxima consulta: " + (fichaData.pediatra ? new Date(fichaData.pediatra).toLocaleString("pt-BR") : "Não marcada");
+  const rc = $("rep-consultas"); rc.textContent = "";
+  consultas().forEach(c => { const p = document.createElement("p"); p.textContent = cText(c); rc.appendChild(p); });
+
+  const rr = $("rep-rel"); rr.textContent = "";
+  Object.keys(relatos).sort().reverse().forEach(k => {
+    const r = relatos[k]; if (!r?.text || r.updated < cutoff) return;
+    const p = document.createElement("p"); p.textContent = k.split("-").reverse().join("/") + " · " + r.text + " (" + (r.by || "—") + ")";
+    rr.appendChild(p);
+  });
+
+  const mr = $("rep-moods"); mr.textContent = "";
+  recentMoods.forEach(m => {
+    const p = document.createElement("p"); p.textContent = new Date(m.t).toLocaleString("pt-BR") + " · " + (m.by || "—") + ": " + m.mood + (m.note ? " — " + m.note : "");
+    mr.appendChild(p);
+  });
+
+  const rows = [];
+  entries.filter(e => e.start >= cutoff).forEach(e => rows.push({ t: e.start, type: "Sono", detail: tm(e.start) + " → " + (e.end ? tm(e.end) : "agora"), dur: hm(dur(e)), by: e.by || "—" }));
+  recentEv.forEach(e => rows.push({ t: e.t, type: OPTS[e.k]?.[0] || e.k, detail: e.label + (e.note ? " — " + e.note : ""), dur: "—", by: e.by || "—" }));
+  rows.sort((a, b) => b.t - a.t);
+  const tb = $("rep-body"); tb.textContent = "";
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    [new Date(r.t).toLocaleString("pt-BR"), r.type, r.detail, r.dur, r.by].forEach(v => {
+      const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+$("exportPdfQuick").onclick = () => { renderReport(); reportExtra(); window.print(); };
+
+
+/* ---------- QUESTIONÁRIOS ---------- */
+const clock = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return pad(Math.floor(m / 60)) + ":" + pad(m % 60); };
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+const put = async (id, data) => { try { await setDoc(doc(db, "relatos", id), data); showToast("✅ Salvo. Arrasou!"); } catch { showToast("Erro ao salvar."); } };
+const all = type => Object.entries(relatos).filter(([, r]) => r.type === type).map(([id, r]) => ({ id, ...r })).sort((a, b) => String(a.date || a.t).localeCompare(String(b.date || b.t)));
+const slug = () => (currentUser || "x").toLowerCase().replace(/\W+/g, "_");
+const Q = (t, o) => [t, o.split("|")];
+const SN = "Ainda não|Às vezes|Sim", F = "1|2|3|4|5";
+const DIARY = [Q("Como o chefinho acordou?", "Alegre|Tranquilo|Choroso|Irritado"), Q("Qual foi o clima do dia?", "Alegre|Tranquilo|Agitado|Irritado|Choroso"), Q("E o rango?", "Comeu bem|Comeu pouco|Recusou"), Q("Qual brincadeira ganhou o Oscar?", "Livros|Blocos|Bola|Música/dança|Faz de conta|Ao ar livre"), Q("Quanto tempo ficou focado antes de abandonar tudo?", "Menos de 2 min|2 a 5 min|Mais de 5 min"), Q("Gastou a pilha como?", "Pouco ativo|Andou bem|Escalou/correu"), Q("Usou as mãozinhas pro bem? (empilhar, rabiscar, colher)", SN), Q("Soltou o verbo?", "Poucos sons|Balbuciou muito|Falou palavras|Palavra nova"), Q("Apontou ou mostrou coisas, tipo um fiscal?", SN), Q("Entendeu o pedido (e talvez até obedeceu)?", SN), Q("Foi sociável ou celebridade difícil?", "Buscou contato|Observou|Evitou|Grudado"), Q("Quantos shows de birra?", "Nenhuma|1 a 2|3 ou mais"), Q("Como o show acabou?", "Sozinho|Colo|Distração|Demorou muito"), Q("Quanto de telinha?", "Nada|Até 30 min|Mais de 30 min"), Q("E a carcaça, como tá?", "Bem|Dentes|Resfriado|Febre|Intestino alterado")];
+const AREAS = { "Linguagem": ["Usa ao menos 3 palavras além de mamã/papá", "Segue um pedido simples sem gesto"], "Cognição": ["Imita ações (varrer, telefonar)", "Procura objeto escondido"], "Motor": ["Anda sozinho", "Empilha 2 blocos ou leva comida à boca"], "Socioemocional": ["Mostra objetos para você", "Demonstra afeto"], "Autonomia e sono": ["Tenta usar colher ou copo", "Aceita a rotina de dormir"] };
+const PLAN = { "Linguagem": ["Nomear objetos no banho e nas refeições", "Ler 1 livro apontando figuras", "Pausar e esperar ele responder"], "Cognição": ["Esconder brinquedo sob pano", "Encaixes e potes", "Brincar de imitar tarefas"], "Motor": ["Circuito de almofadas", "Bola no chão", "Giz grosso e blocos"], "Socioemocional": ["Nomear emoções", "Faz de conta com boneco", "Oferecer 2 escolhas"], "Autonomia e sono": ["Deixar tentar a colher", "Guardar brinquedos juntos", "Banho, livro, luz baixa, cama"] };
+const ASSESS = Object.entries(AREAS).flatMap(([a, l]) => l.map(t => Q(a + ": " + t, SN)));
+const TEMPS = ["Sanguíneo", "Colérico", "Melancólico", "Fleumático"];
+const TQ = [["Me animo e faço amizade fácil", "Falo bastante e gosto de novidade"], ["Tomo a frente e decido rápido", "Me irrito quando as coisas travam"], ["Sou detalhista e me cobro muito", "Sinto tudo fundo e fico remoendo"], ["Mantenho a calma sob pressão", "Evito conflito e sigo no meu ritmo"]].flat().map(t => Q(t + " (1 nunca, 5 sempre)", F));
+const IE = ["Percebo o que estou sentindo", "Sei por que me irritei", "Respiro antes de reagir", "Me recupero rápido de um estresse", "Sigo tentando quando cansa", "Cuido de mim sem culpa", "Leio o que o Ravi precisa", "Escuto sem interromper", "Peço ajuda com clareza", "Resolvo conflitos sem atacar"].map(t => Q(t + " (1 nunca, 5 sempre)", F));
+const month = () => ymd(Date.now()).slice(0, 7);
+const week = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); };
+function form(host, id, type, qs) {
+  const el = $(host), old = relatos[id], sig = id + (old?.t || 0);
+  if (el.dataset.sig === sig) return;
+  el.dataset.sig = sig;
+  let i = 0;
+  const a = qs.map(([q], k) => ({ q, v: old?.a?.[k]?.v || "", c: old?.a?.[k]?.c || "" }));
+  const last = type === "diario" ? old : all(type).filter(r => r.by === currentUser).at(-1);
+  const draw = () => {
+    const [q, o] = qs[i];
+    el.innerHTML = "<small>Pergunta " + (i + 1) + " de " + qs.length + "</small><p style='font-weight:800'>" + q + "</p>" + o.map(x => "<button type='button' class='mini-btn' style='margin:0 6px 6px 0;" + (a[i].v === x ? "background:#171717;color:#fff" : "") + "' data-v='" + x + "'>" + x + "</button>").join("") + "<input style='width:100%' placeholder='Quer fofocar mais? (comentário)' value=\"" + esc(a[i].c) + "\"><p><button type='button' class='mini-btn' data-n='-1'" + (i ? "" : " disabled") + ">← Anterior</button> <button type='button' class='mini-btn' data-n='1'" + (i < qs.length - 1 ? "" : " disabled") + ">Próxima →</button></p>" + (type === "diario" || i === qs.length - 1 ? "<button type='button' class='sec'>Salvar essa obra</button>" : "")
+      + (last ? "<details><summary>" + (type === "diario" ? "📋 Respostas de hoje" : "👀 Último teste respondido (" + new Date(last.t).toLocaleDateString("pt-BR") + ")") + "</summary>" + (type !== "diario" && type !== "avaliacao" ? "<p><b>" + res(type, last) + "</b></p>" : "") + last.a.filter(x => x.v || x.c).map(x => "<p>" + esc(x.q) + "<br><b>" + esc(x.v) + "</b> " + esc(x.c) + "</p>").join("") + "</details>" : "")
+      + (type === "diario" && old ? "<div class='care-tip'>" + diaryRead(old) + "</div>" : "");
+    el.querySelector("input").oninput = e => a[i].c = e.target.value;
+    el.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { a[i].v = b.dataset.v; draw(); });
+    el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { i += +b.dataset.n; draw(); });
+    const save = el.querySelector(".sec");
+    if (save) save.onclick = () => {
+      if (!currentUser) return setUser("");
+      if (type !== "diario" && a.some(x => !x.v)) return showToast("Faltou resposta aí, espertinho. Volta lá.");
+      put(id, { type, t: Date.now(), by: currentUser, a });
+    };
+  };
+  draw();
+}
+const val = (r, i) => r?.a?.[i]?.v || "";
+function diaryRead(r) {
+  const out = [];
+  if (["Irritado", "Choroso", "Agitado"].includes(val(r, 1)) || val(r, 11) === "3 ou mais") out.push("Humor: dia difícil; confira sono, fome e saúde.");
+  else if (val(r, 1)) out.push("Humor: dia estável.");
+  const d = [6, 8, 9].filter(i => val(r, i) === "Sim").length;
+  out.push("Desenvolvimento: " + d + " de 3 marcos observados hoje" + (val(r, 7) === "Palavra nova" ? ", com palavra nova." : "."));
+  if (val(r, 13) === "Mais de 30 min") out.push("Atenção ao tempo de tela.");
+  return out.join(" ");
+}
+const scores = (r, n, size) => Array.from({ length: n }, (_, i) => Array.from({ length: size }, (_, j) => +val(r, i * size + j) || 0).reduce((a, b) => a + b, 0));
+const tempText = r => { const s = scores(r, 4, 2), o = TEMPS.map((n, i) => [n, s[i]]).sort((a, b) => b[1] - a[1]); return "Predomina " + o[0][0] + ", depois " + o[1][0]; };
+const iePct = r => Math.round(r.a.reduce((a, x) => a + (+x.v || 0), 0) / 50 * 100);
+const ieText = r => { const p = iePct(r); return p + "% — " + (p >= 75 ? "boa" : p >= 50 ? "em desenvolvimento" : "precisa de cuidado"); };
+function lines(host, labels, series, min, max) {
+  const el = $(host), C = ["#315bff", "#ff5b3d", "#9b87f5", "#2a9d6f"];
+  if (!labels.length) return el.innerHTML = "<p class='sub'>Sem dados ainda.</p>";
+  const x = i => 30 + i * 620 / Math.max(1, labels.length - 1), y = v => 190 - (v - min) / (max - min || 1) * 170, step = Math.ceil(labels.length / 6);
+  el.innerHTML = "<svg viewBox='0 0 680 220' style='width:100%'>" + [min, (min + max) / 2, max].map(v => "<text x='0' y='" + y(v) + "' font-size='14' fill='currentColor'>" + Math.round(v) + "</text>").join("") + series.map((s, k) => s[1].map((v, i) => v == null ? "" : "<circle cx='" + x(i) + "' cy='" + y(v) + "' r='5' fill='" + C[k] + "'/>").join("") + "<polyline fill='none' stroke='" + C[k] + "' stroke-width='2' points='" + s[1].map((v, i) => v == null ? "" : x(i) + "," + y(v)).join(" ") + "'/>").join("") + labels.map((l, i) => i % step ? "" : "<text x='" + x(i) + "' y='215' text-anchor='middle' font-size='13' fill='currentColor'>" + l + "</text>").join("") + "</svg>" + series.map((s, k) => "<span style='color:" + C[k] + ";font-weight:700;margin-right:10px'>● " + s[0] + "</span>").join("");
+}
+const T = (l) => l.map(t => Q(t + " (1 nem a pau, 5 sou eu todinho)", F));
+const MBTI = T(["Gente me recarrega", "Puxo assunto até na fila", "Confio mais em fato do que em palpite", "Prefiro o passo a passo prático", "Decido mais pela lógica que pelo sentimento", "Falo a verdade mesmo que arda", "Amo planejar tudo", "Coisa pendente me dá coceira"]);
+const DISC = T(["Quero resultado pra ontem", "Assumo o comando", "Convenço os outros no gogó", "Animo qualquer ambiente", "Sou paciente e constante", "Gosto de apoiar quem precisa", "Confiro os detalhes duas vezes", "Gosto de regra clara"]);
+const BIG = T(["Curto experimentar coisa nova", "Tenho imaginação solta", "Sou organizado", "Termino o que começo", "Gosto de estar com gente", "Falo com energia", "Sou gentil até cansado", "Penso no lado do outro", "Me preocupo à toa", "Meu humor vira rápido"]);
+const BN = ["Abertura", "Organização", "Extroversão", "Gentileza", "Sensibilidade ao estresse"], DN = ["Dominância", "Influência", "Estabilidade", "Cautela"];
+const dims = (r, n) => scores(r, n, 2).map(x => x * 10);
+const mbti = r => dims(r, 4).map((p, i) => p >= 60 ? "ESTJ"[i] : "INFP"[i]).join("");
+const pairs = (names, v) => names.map((n, i) => n + " " + v[i] + "%").join(" · ");
+const res = (t, r) => t === "temp" ? tempText(r) : t === "ie" ? "IE " + ieText(r) : t === "mbti" ? "Tipo " + mbti(r) : t === "disc" ? pairs(DN, dims(r, 4)) : t === "big" ? pairs(BN, dims(r, 5)) : "";
+const bar = (l, p) => "<div>" + l + " <b>" + p + "%</b><div style='background:#8883;border-radius:6px'><i style='display:block;height:6px;border-radius:6px;background:#5b4bd6;width:" + p + "%'></i></div></div>";
+const HOW = {
+  "Sanguíneo": ["a alegria da festa: empolga fácil e dispersa mais fácil ainda", "Birra: use humor e mude o foco, sem transformar em show. Sono: rotina fixa, porque você é quem puxa 'só mais uma brincadeira'. Comida: faça graça, mas sem circo.", "Alarme pro ritual de dormir e 3 respiradas antes de prometer qualquer coisa."],
+  "Colérico": ["o general: resolve tudo e quer pra já", "Birra: abaixe o corpo e a voz; ele não é um funcionário atrasado. Sono: comece mais cedo pra não correr. Comida: ofereça e solte o controle.", "Sentiu o sangue ferver? Ravi em lugar seguro, água e conta até 10."],
+  "Melancólico": ["o perfeccionista sensível: capricha e se cobra até o talo", "Birra: não é nota da sua maternidade ou paternidade. Sono: rotina é seu forte, mas noite torta acontece. Comida: olhe a semana, não a colherada.", "Troque 'fiz tudo errado' por 'o que dá pra ajustar?' e peça colo também."],
+  "Fleumático": ["a paz em pessoa: calmo, constante e às vezes em modo economia de energia", "Birra: sua calma é ouro, só não suma. Sono: não deixe o horário escorregar. Comida: mantenha o limite, mesmo com preguiça do debate.", "Uma tarefa pequena por vez e avise quando precisar de ajuda em vez de engolir."]
+};
+function manual(tp, ie) {
+  if (!tp) return "<p>Responda o teste de temperamento e o de IE que eu te entrego seu manual de instruções.</p>";
+  const s = scores(tp, 4, 2), n = TEMPS[s.indexOf(Math.max(...s))], [como, ravi, calma] = HOW[n];
+  return "<h3>Seu manual de fábrica</h3><p>Você é " + como + ".</p><p><b>Com o Ravi:</b> " + ravi + "</p><p><b>Pra não surtar:</b> " + calma + " " + (!ie ? "" : iePct(ie) < 50 ? "Sua IE pede o básico: nomeie o que sente e combine uma troca de turno." : iePct(ie) < 75 ? "Tá no caminho: anote o que te tira do sério e antecipe." : "Mandando bem: sirva de calma emprestada e não esqueça de descansar.") + "</p>";
+}
+function extra() {
+  if (!currentUser) return;
+  const u = slug(), m = month();
+  const td = ymd(Date.now()), dr = relatos["q-diario-" + td], nr = relatos["q-noite-" + td], rr = relatos["q-ravi-" + week()];
+  dr ? lockV("diary", dr, "<p>🔒 Diário de hoje fechado. Amanhã tem mais fofoca!</p><div class='care-tip'>" + diaryRead(dr) + "</div>") : form("diary", "q-diario-" + td, "diario", DIARY);
+  nr ? lockV("night", nr, "<p>🔒 Relato da noite fechado. A próxima noite abre amanhã.</p>") : form("night", "q-noite-" + td, "noite", NOITE);
+  if (rr) lockV("assess", rr, "<p>✅ Radar da semana feito por " + esc(rr.by) + ". Volta na próxima segunda.</p>");
+  else if (/grazi/i.test(currentUser)) form("assess", "q-ravi-" + week(), "avaliacao", ASSESS);
+  else { $("assess").dataset.sig = ""; $("assess").innerHTML = "<p>Quem responde o radar é a Grazi, que passa mais tempo com o Ravi. Pede pra ela. 😉</p>"; }
+  $("mission").innerHTML = mission();
+  blog();
+  [["temp", TQ], ["ie", IE], ["mbti", MBTI], ["disc", DISC], ["big", BIG]].forEach(([t, q]) => {
+    const last = all(t).filter(r => r.by === currentUser).at(-1), free = last && new Date(last.t);
+    if (free) free.setMonth(free.getMonth() + 1);
+    if (!free || Date.now() >= free) return form(t, "q-" + t + "-" + m + "-" + u, t, q);
+    if ($(t).dataset.sig === "lock" + last.id + last.t) return;
+    $(t).dataset.sig = "lock" + last.id + last.t;
+    $(t).innerHTML = "<p>🔒 Já respondeu. Volta em <b>" + free.toLocaleDateString("pt-BR") + "</b>, ninguém muda de personalidade de terça pra quarta.</p><details><summary>👀 Último teste</summary><p><b>" + res(t, last) + "</b></p>" + last.a.map(x => "<p>" + esc(x.q) + "<br><b>" + esc(x.v) + "</b> " + esc(x.c) + "</p>").join("") + "</details>";
+  });
+  const mine = t => all(t).filter(r => r.by === currentUser);
+  const tp = mine("temp").at(-1), ies = mine("ie"), d = mine("disc").at(-1), b = mine("big").at(-1), mb = mine("mbti").at(-1);
+  const box = (t, h) => "<div><b>" + t + "</b>" + h + "</div>";
+  $("evo").innerHTML = "<div class='g2'>" + (ies.length ? box("Jogo de cintura", ies.slice(-4).map(r => bar(new Date(r.t).toLocaleDateString("pt-BR", { month: "short" }), iePct(r))).join("")) : "")
+    + (tp ? box("Temperamento", TEMPS.map((n, i) => bar(n, dims(tp, 4)[i])).join("")) : "")
+    + (d ? box("DISC", DN.map((n, i) => bar(n, dims(d, 4)[i])).join("")) : "")
+    + (b ? box("Big Five", BN.map((n, i) => bar(n, dims(b, 5)[i])).join("")) : "")
+    + "</div>" + (mb ? "<p><b>MBTI: " + mbti(mb) + "</b></p>" : "") + manual(tp, ies.at(-1));
+  $("letter").innerHTML = letter(tp, ies.at(-1), mb, d, b);
+  $("rep-live").innerHTML = study();
+}
+const nextVac = () => { const v = [...(fichaData.vacinas || [])].sort((a, b) => a.d.localeCompare(b.d))[0]; return v ? v.n + " · " + v.d.split("-").reverse().join("/") + (v.d < ymd(Date.now()) ? " ⚠️ atrasou" : "") : "📅 Agendar"; };
+async function saveFicha() { saveLocal(FICHA_KEY, fichaData); renderVac(); renderConsultas(); renderHeroAndSummary(); try { await setDoc(fichaDoc, fichaData); showToast("✅ Feito!"); } catch { showToast("Salvo só neste aparelho."); } }
+function renderVac() {
+  const ul = $("v-list"); ul.textContent = "";
+  (fichaData.vacinas || []).forEach((v, i) => { const li = document.createElement("li"), x = document.createElement("button"); li.textContent = v.n + " · " + v.d.split("-").reverse().join("/") + " "; x.type = "button"; x.className = "del-btn"; x.textContent = "×"; x.onclick = () => { if (confirm("Tirar essa vacina da agenda?")) { fichaData.vacinas.splice(i, 1); saveFicha(); } }; li.appendChild(x); ul.appendChild(li); });
+}
+$("v-add").onclick = () => { const n = $("v-name").value.trim(), d = $("v-date").value; if (!n || !d) return showToast("Nome e data, criatura."); (fichaData.vacinas ||= []).push({ n, d }); $("v-name").value = $("v-date").value = ""; saveFicha(); };
+$("del-ped").onclick = () => { if (confirm("Excluir a data do pediatra?")) { fichaData.pediatra = ""; saveFicha(); } };
+$("open-consultas").addEventListener("click", renderVac);
+function planHtml(av) {
+  const s = Object.keys(AREAS).map((a, i) => [a, [0, 1].reduce((n, j) => n + Math.max(0, SN.split("|").indexOf(val(av, i * 2 + j))), 0)]).sort((a, b) => a[1] - b[1]);
+  return s.map(([a, n], i) => "<p><b>" + a + "</b> (" + n + "/4) · " + (i < 2 ? "foco: todo dia, 10 min" : "manter: 2x na semana") + "<br>" + PLAN[a].map((x, j) => ["Seg/Qui", "Ter/Sex", "Qua/Sáb"][j] + ": " + x).join("<br>") + "</p>").join("") + "<p>Domingo: brincar livre e observar.</p>";
+}
+/* consultas e vacinas */
+const consultas = () => all("consulta");
+const cText = c => (c.date || "").split("-").reverse().join("/") + " · " + (c.kind || "Consulta") + " · " + (c.doc || "") + ": " + c.notes + " — " + (c.status || "pendente") + (c.newDate ? " para " + c.newDate : "") + (c.obs ? " (" + c.obs + ")" : "") + " · " + (c.by || "");
+function listConsultas() {
+  const host = $("consultas-list"); host.textContent = "";
+  if (!consultas().length) host.innerHTML = "<p class='sub'>Nada registrado.</p>";
+  consultas().reverse().forEach(({ id, ...c }) => {
+    const d = document.createElement("div"); d.className = "consult-item"; d.textContent = cText(c) + " ";
+    const btn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "mini-btn"; b.textContent = label; b.onclick = async () => { const n = fn(); if (n) { await put(id, { ...c, ...n }); listConsultas(); } }; d.appendChild(b); };
+    ["Realizada", "Cancelada", "Reagendada"].forEach(st => btn(st, () => {
+      const newDate = st === "Reagendada" ? prompt("Nova data (dd/mm/aaaa):") : "";
+      if (newDate === null) return;
+      const obs = prompt("Observação:", c.obs || "");
+      return obs === null ? null : { status: st, obs, newDate };
+    }));
+    btn("✏️", () => { const date = prompt("Data (aaaa-mm-dd):", c.date), who = date !== null && prompt("Profissional/local:", c.doc), notes = who !== false && who !== null && prompt("Anotações:", c.notes); return notes === false || notes === null ? null : { date, doc: who, notes }; });
+    host.appendChild(d);
+  });
+}
+async function editRec(col, r) {
+  const f = t => ymd(t) + " " + tm(t), ask = (l, v) => prompt(l, v ?? "");
+  const time = (l, v) => { const x = ask(l + " (aaaa-mm-dd hh:mm)", f(v)); return x === null ? null : new Date(x.replace(" ", "T")).getTime() || null; };
+  let n;
+  if (col === "sono") { const start = time("Dormiu", r.start), end = start && r.end ? time("Acordou", r.end) : null; if (!start || (r.end && !(end > start))) return; n = { start, end }; }
+  else { const t = time("Quando", r.t), label = t && ask("Registro", r.label || r.mood), note = label && ask("Observação", r.note); if (!label || note === null) return; n = col === "eventos" ? { t, label, note } : { t, mood: label, note }; }
+  try { await updateDoc(doc(db, col, r.id), n); showToast("✏️ Editado"); } catch { showToast("Erro ao editar."); }
+}
+/* análises */
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+function sleepStats() {
+  const cut = Date.now() - 30 * 864e5, done = entries.filter(e => e.end).sort((a, b) => a.start - b.start), days = {};
+  done.filter(e => e.start >= cut).forEach(e => { const d = days[ymd(e.start)] ||= { nap: 0, n: 0, night: 0, bed: null, ideal: null };
+    if (isNightE(e)) { const t = new Date(e.start); d.night += dur(e); d.bed = t.getHours() + t.getMinutes() / 60;
+      const prev = done.filter(x => x.end <= e.start).pop();
+      if (prev) { const b = new Date(bedClamp(prev.end + mn(ageMonths() < 17 ? 210 : 330))); d.ideal = b.getHours() + b.getMinutes() / 60; } }
+    else { d.nap += dur(e); d.n++; } });
+  return days;
+}
+function analysisText() {
+  const d = Object.values(sleepStats()), beds = d.filter(x => x.bed != null), cut = Date.now() - 30 * 864e5;
+  if (!d.length) return ["Sem registros de sono no período."];
+  const h = v => clock(v * 36e5), late = beds.filter(x => x.ideal && x.bed - x.ideal > .5).length;
+  const top = l => { const c = {}; l.forEach(x => x && (c[x] = (c[x] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || "sem dados"; };
+  return [d.length + " dias com registro.", "Hora média de dormir: " + (beds.length ? h(avg(beds.map(x => x.bed))) : "—") + "; " + late + " noite(s) mais de 30 min após o ideal.", "Sono noturno médio: " + clock(avg(d.filter(x => x.night).map(x => x.night))) + "; sonecas: " + avg(d.map(x => x.n)).toFixed(1) + " por dia, " + clock(avg(d.map(x => x.nap))) + ".", "Humor mais frequente do Ravi: " + top(events.filter(e => e.k === "humorRavi" && e.t >= cut).map(e => e.label)) + ".", "Humor mais frequente dos cuidadores: " + top(moods.filter(m => m.t >= cut).map(m => m.mood)) + "."];
+}
+function analysis() {
+  $("analysis").innerHTML = analysisText().map(x => "<p>" + esc(x) + "</p>").join("");
+  const d = sleepStats(), k = Object.keys(d).sort().filter(x => d[x].bed != null), v = k.flatMap(x => [d[x].bed, d[x].ideal]).filter(x => x != null);
+  lines("chart-bed", k.map(x => x.slice(8) + "/" + x.slice(5, 7)), [["Real (h)", k.map(x => d[x].bed)], ["Ideal (h)", k.map(x => d[x].ideal)]], Math.floor(Math.min(...v)), Math.ceil(Math.max(...v)));
+}
+function reportExtra() {
+  const names = { diario: "Diário", avaliacao: "Avaliação do Ravi", temp: "Temperamento", ie: "Inteligência emocional", noite: "Relato da noite", mbti: "MBTI", disc: "DISC", big: "Big Five" };
+  $("rep-extra").innerHTML = study() + "<h3>Análises</h3>" + analysisText().map(x => "<p>" + esc(x) + "</p>").join("") + "<h3>Ficha completa</h3><p>" + ["nome", "sangue", "peso", "altura", "cpf", "rg", "medData"].map(k => k + ": " + esc(fichaData[k] || "—")).join(" · ") + "</p><h3>Compras</h3><p>" + shoppingItems.map(x => esc(x.text) + (x.done ? " ✓" : "")).join(", ") + "</p>" + Object.keys(names).map(t => "<h3>" + names[t] + "</h3>" + all(t).reverse().map(r => "<p><b>" + ymd(r.t) + " · " + esc(r.by) + "</b><br>" + (t === "diario" ? diaryRead(r) : res(t, r)) + "<br>" + r.a.filter(x => x.v || x.c).map(x => esc(x.q) + ": " + esc(x.v) + (x.c ? " (" + esc(x.c) + ")" : "")).join("<br>") + "</p>" + (t === "avaliacao" ? planHtml(r) : "")).join("")).join("");
+}
+
+
+/* ---------- CARTA ---------- */
+const CORE = {
+  "Sanguíneo": ["Você acende o ambiente. Sua alegria é generosa, mas às vezes serve de cortina pra não sentir o que pesa. No fundo, há uma vontade grande de ser querido e de não virar 'o chato'. Sob estresse, você dispersa. O que te cura é presença com alguém que te escute sem pressa.", "a pessoa da festa, que faz o mundo parecer divertido, mas que ele precisa chamar de volta quando a atenção voa"],
+  "Colérico": ["Você carrega o mundo no braço e resolve antes de perguntarem. Por trás da firmeza costuma morar o medo de perder o controle ou de depender dos outros. Sob estresse, a pressa vira dureza. O que te cura é descobrir que descansar não é fracassar.", "o porto forte, que protege e resolve, mas cuja voz pode parecer um trovão quando a pressa bate"],
+  "Melancólico": ["Você sente em alta definição. Repara no que ninguém vê e se cobra por tudo. Por trás do capricho há o medo de não ser suficiente. Sob estresse, você rumina. O que te cura é trocar o tribunal interno por uma conversa gentil.", "o ninho atento, que percebe cada detalhe dele, mas que às vezes está perto com a cabeça longe, se cobrando"],
+  "Fleumático": ["Você é o chão firme quando tudo treme. Sua calma é um presente, mas pode esconder coisas engolidas pra evitar briga. Sob estresse, você se recolhe. O que te cura é dizer o que precisa antes de transbordar.", "o colo tranquilo, onde dá pra desabar, mas que às vezes ele precisa cutucar pra ver se ligou"]
+};
+const DOM = ["perceber o que sente", "se regular", "cuidar da própria energia", "ler o outro", "se relacionar e pedir ajuda"];
+function letter(tp, ie, mb, d, b) {
+  const nome = esc(currentUser.split(/\s+/)[0]);
+  if (!tp) return "<p>Oi, " + nome + " 💛 Responde o teste de temperamento que eu escrevo sua carta. Sem spoiler da sua alma antes da hora.</p>";
+  const ts = scores(tp, 4, 2), ord = TEMPS.map((n, i) => [n, ts[i]]).sort((x, y) => y[1] - x[1]), [main, sec] = [ord[0][0], ord[1][0]];
+  const P = ["<b>" + nome + ", senta que essa é pra você. 💛</b> Antes de tudo: cuidar de criança pequena cansa até monge. Você estar aqui querendo se entender já diz muito.", "<b>Seu miolo (" + main + " com pitada de " + sec + "):</b> " + CORE[main][0]];
+  if (ie) { const v = scores(ie, 5, 2), hi = v.indexOf(Math.max(...v)), lo = v.indexOf(Math.min(...v)); P.push("<b>Seu mundo emocional:</b> sua força hoje é " + DOM[hi] + ". O músculo que pede treino é " + DOM[lo] + ". Não é defeito, é o próximo degrau."); }
+  if (mb) { const t = mbti(mb); P.push("<b>Sua cabeça (" + t + "):</b> recarrega " + (t[0] === "E" ? "com gente" : "no silêncio") + ", confia " + (t[1] === "S" ? "no que é concreto" : "na intuição") + ", decide " + (t[2] === "T" ? "pela lógica" : "pelo coração") + " e gosta de " + (t[3] === "J" ? "plano fechado (criança adora rasgar o seu)" : "improviso (mas o sono dele pede rotina)") + "."); }
+  if (d) { const v = dims(d, 4); P.push("<b>No modo ação:</b> seu traço DISC mais forte é " + DN[v.indexOf(Math.max(...v))].toLowerCase() + "."); }
+  if (b) { const v = dims(b, 5); P.push("<b>Seus traços:</b> destaque em " + BN[v.indexOf(Math.max(...v))].toLowerCase() + "." + (v[4] >= 60 ? " Seu alarme interno toca alto: nem todo alarme é incêndio." : "")); }
+  P.push("<b>E tudo isso deságua no Ravi 🌊</b><br>Ele não lê teste. Lê seu rosto, seu tom e seu colo. É bem possível que ele te veja como " + CORE[main][1] + ". Ele não precisa de você perfeito. Precisa de você voltando: errou o tom, abaixa, abraça e recomeça.", "Se ele pudesse falar bonito, talvez dissesse: <i>“Fica comigo um pouquinho. Quando eu explodir, me empresta sua calma.”</i>", "Com carinho (e um deboche leve), seu app.<br><small>Leitura feita a partir das suas respostas, para refletir. Não substitui psicólogo.</small>");
+  return P.map(x => "<p>" + x + "</p>").join("");
+}
+/* ---------- ESTUDO ---------- */
+const count = l => l.reduce((o, x) => (x && (o[x] = (o[x] || 0) + 1), o), {});
+const hbars = (t, o) => { const e = Object.entries(o), tot = e.reduce((n, x) => n + x[1], 0); return !tot ? "" : "<div class='chart'><b>" + esc(t) + "</b> (n=" + tot + ")" + e.sort((a, b) => b[1] - a[1]).map(([k, v]) => "<div>" + esc(k) + ": " + v + " (" + Math.round(v / tot * 100) + "%)<i style='width:" + v / tot * 100 + "%'></i></div>").join("") + "</div>"; };
+function cols(t, labels, v, unit = "") {
+  if (!v.some(x => x)) return "";
+  const max = Math.max(...v), w = 320 / v.length, step = Math.ceil(v.length / 7);
+  return "<div class='chart'><b>" + t + "</b> (máx. " + +max.toFixed(1) + unit + ")<svg viewBox='0 0 320 120' style='width:100%'>" + v.map((x, i) => "<rect x='" + (i * w + 1) + "' y='" + (100 - x / max * 95) + "' width='" + Math.max(1, w - 2) + "' height='" + x / max * 95 + "' fill='#5b4bd6'/>" + (i % step ? "" : "<text x='" + i * w + "' y='114' font-size='9' fill='currentColor'>" + labels[i] + "</text>")).join("") + "</svg></div>";
+}
+function study() {
+  const done = entries.filter(e => e.end > e.start).sort((a, b) => a.start - b.start), days = {}, aw = [];
+  const hr = t => new Date(t).getHours() + new Date(t).getMinutes() / 60, H = x => x / 36e5, br = k => k.slice(8) + "/" + k.slice(5, 7);
+  done.forEach((e, i) => {
+    const d = days[ymd(e.start)] ||= { night: 0, nap: 0, n: 0 };
+    if (isNightE(e)) { d.night += H(dur(e)); d.bed = hr(e.start); d.wake = hr(e.end); } else { d.nap += H(dur(e)); d.n++; }
+    const g = i ? e.start - done[i - 1].end : 0; if (g > 0 && g < 20 * 36e5) aw.push(H(g));
+  });
+  const K = Object.keys(days).sort().slice(-30), L = K.map(br), D = K.map(k => days[k]), full = K.filter(k => days[k].night && k !== ymd(Date.now())), F = full.map(k => days[k]);
+  const tot = d => d.night + d.nap, ok = F.filter(d => tot(d) >= 11 && tot(d) <= 14).length;
+  const st = (n, v, f = x => clock(x * 36e5)) => { if (!v.length) return ""; const m = avg(v), sd = Math.sqrt(avg(v.map(x => (x - m) ** 2))); return "<tr><td>" + n + "</td><td>" + f(m) + "</td><td>± " + Math.round(sd * 60) + " min</td><td>" + f(Math.min(...v)) + "–" + f(Math.max(...v)) + "</td><td>" + v.length + "</td></tr>"; };
+  const bad = ["Irritado", "Triste", "Agitado", "Birra"], mood = events.filter(e => e.k === "humorRavi");
+  const assoc = [["menos de 11h", d => tot(d) < 11], ["11h ou mais", d => tot(d) >= 11]].map(([n, f]) => { const l = mood.filter(e => { const y = new Date(e.t); y.setDate(y.getDate() - 1); const d = days[ymd(y)]; return d && d.night && f(d); }); return l.length >= 5 ? "Após " + n + " de sono: " + Math.round(l.filter(e => bad.includes(e.label)).length / l.length * 100) + "% de humor difícil (n=" + l.length + ")." : "Após " + n + ": dados insuficientes (n=" + l.length + ")."; });
+  const nt = all("noite").map(r => { const d = r.id.slice(8), n = done.find(e => isNightE(e) && ymd(e.end) === d); return n ? { r, n: H(dur(n)), nap: days[d]?.nap || 0 } : null; }).filter(Boolean);
+  const grp = i => { const g = {}; nt.forEach(x => (g[val(x.r, i)] ||= []).push(x)); return Object.entries(g).filter(([k]) => k).map(([k, l]) => "<tr><td>" + esc(NOITE[i][0]) + " " + esc(k) + "</td><td>" + l.length + "</td><td>" + clock(avg(l.map(x => x.n)) * 36e5) + "</td><td>" + clock(avg(l.map(x => x.nap)) * 36e5) + "</td></tr>").join(""); };
+  const hours = Array.from({ length: 24 }, (_, h) => h), dia = all("diario"), people = [...new Set([...entries, ...events, ...moods, ...Object.values(relatos)].map(x => x.by).filter(Boolean))];
+  const wd = [0, 1, 2, 3, 4, 5, 6].map(n => avg(full.filter(k => new Date(k + "T12:00").getDay() === n).map(k => tot(days[k]))));
+  return "<h3>1. Fatos principais</h3><p>" + F.length + " dia(s) com noite registrada (últimos 30 com dados). " + (F.length ? ok + " (" + Math.round(ok / F.length * 100) + "%) ficaram na faixa de 11 a 14h em 24h, recomendada para 1 a 2 anos." : "") + "</p><p>" + assoc.join("<br>") + "<br><small>É associação, não prova de causa. Registro faltando distorce os números.</small></p>"
+    + "<table><tr><th>Medida</th><th>Média</th><th>Desvio</th><th>Faixa</th><th>n</th></tr>" + st("Sono em 24h", F.map(tot)) + st("Noturno", F.map(d => d.night)) + st("Sonecas", D.map(d => d.nap)) + st("Hora de dormir", F.map(d => d.bed)) + st("Hora de acordar", F.map(d => d.wake)) + st("Janela acordado", aw) + "</table>"
+    + "<h3>2. Sono</h3>" + cols("Total por dia", L, D.map(tot), "h") + cols("Noturno", L, D.map(d => d.night), "h") + cols("Sonecas (horas)", L, D.map(d => d.nap), "h") + cols("Nº de sonecas", L, D.map(d => d.n)) + cols("Hora de dormir", full.map(br), F.map(d => d.bed), "h") + cols("Hora de acordar", full.map(br), F.map(d => d.wake), "h") + cols("Média por dia da semana", ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"], wd, "h")
+    + "<h3>2b. Noite x sonecas x relato</h3><table><tr><th>Relato</th><th>n</th><th>Sono noturno</th><th>Sonecas no dia</th></tr>" + [0, 1, 3, 6].map(grp).join("") + "</table><small>Cada linha compara a noite com o que foi relatado na manhã seguinte.</small>" + "<h3>3. Rotina</h3>" + hbars("Tipos de registro", count(events.map(e => OPTS[e.k]?.[0]))) + cols("Registros por hora do dia", hours, hours.map(h => events.filter(e => new Date(e.t).getHours() === h).length)) + Object.keys(OPTS).map(k => hbars(OPTS[k][0], count(events.filter(e => e.k === k).map(e => e.label)))).join("")
+    + "<h3>4. Desenvolvimento e comportamento</h3>" + (DIARY.map(([q], i) => hbars(q, count(dia.map(r => val(r, i))))).join("")) + Object.keys(AREAS).map((n, i) => { const l = all("avaliacao"); return cols(n + " (0 a 4)", l.map(r => br(ymd(r.t))), l.map(r => [0, 1].reduce((s, j) => s + Math.max(0, SN.split("|").indexOf(val(r, i * 2 + j))), 0))); }).join("")
+    + "<h3>5. Cuidadores</h3>" + people.map(n => "<h4>" + esc(n) + "</h4>" + hbars("Humor", count(moods.filter(m => m.by === n).map(m => m.mood))) + "<p>Sonos: " + entries.filter(e => e.by === n).length + " · Rotina: " + events.filter(e => e.by === n).length + "</p>" + ["temp", "ie", "mbti", "disc", "big"].map(t => { const r = all(t).filter(x => x.by === n).at(-1); return r ? "<div>" + res(t, r) + "</div>" : ""; }).join("")).join("")
+    + "<h3>6. Saúde</h3>" + hbars("Consultas e vacinas", count(consultas().map(c => (c.kind || "Consulta") + " " + (c.status || "pendente")))) + "<p>Próxima vacina: " + esc(nextVac()) + "</p>";
+}
+
+
+/* ---------- NOITE, MISSÃO, BLOG ---------- */
+const NOITE = [Q("Quantas vezes acordou?", "Nenhuma|1 vez|2 vezes|3 ou mais"), Q("Demorou pra pegar no sono?", "Dormiu rápido|15 a 30 min|Mais de 30 min|Mais de 1 hora"), Q("Como adormeceu?", "Sozinho|No colo|Mamando/mamadeira|Com música ou cantiga"), Q("Choro na noite?", "Nenhum|Um chorinho|Choro forte|Pesadelo ou terror noturno"), Q("Mamou ou comeu de madrugada?", "Não|Sim"), Q("Onde dormiu?", "Berço/cama dele|Cama dos pais|Outro lugar"), Q("Ambiente do quarto", "Escuro e silencioso|Com luz|Com barulho|Calor ou frio"), Q("Como acordou?", "Sorrindo|Tranquilo|Resmungando|Chorando")];
+const lockV = (host, r, t) => { const el = $(host); if (el.dataset.sig === "lk" + r.t) return; el.dataset.sig = "lk" + r.t; el.innerHTML = t + "<details><summary>📋 Ver respostas</summary>" + r.a.filter(x => x.v || x.c).map(x => "<p>" + esc(x.q) + "<br><b>" + esc(x.v) + "</b> " + esc(x.c) + "</p>").join("") + "</details>"; };
+const WHY = { "Linguagem": "Bebê aprende palavras em conversa ao vivo, com resposta e vez de falar (Kuhl, 2003).", "Cognição": "Testar causa e efeito é como o cérebro dele aprende nessa fase (Piaget).", "Motor": "Movimento livre treina equilíbrio, força e planejamento do corpo.", "Socioemocional": "Ser respondido e ter as emoções nomeadas constrói segurança e autorregulação.", "Autonomia e sono": "Tentar sozinho constrói autonomia, e rotina previsível ajuda o sono, que arquiva o aprendizado." };
+function mission() {
+  const av = all("avaliacao").at(-1), d = (new Date().getDay() + 6) % 7;
+  if (!av) return "<b>🎯 Missão de hoje</b><p>Ainda sem radar. Peça pra Grazi responder o Radar do Ravi aqui embaixo e eu monto as missões da semana.</p>";
+  if (d === 6) return "<b>🎯 Domingo: folga de meta!</b><p>Brinquem à vontade, sem plano. Observe o que o Ravi escolhe sozinho: é pista da personalidade dele.</p>";
+  const sc = Object.keys(AREAS).map((a, i) => [a, [0, 1].reduce((n, j) => n + Math.max(0, SN.split("|").indexOf(val(av, i * 2 + j))), 0)]).sort((a, b) => a[1] - b[1]), [a] = sc[[0, 1, 2, 0, 1, 2][d]];
+  return "<b>🎯 O que fazer hoje com o Ravi?</b><p><b>" + PLAN[a][d < 3 ? 0 : 1] + ".</b> 10 minutinhos bastam e você desenvolve: <b>" + a + "</b>.</p><small>Por quê? " + WHY[a] + " Baseado no radar de " + new Date(av.t).toLocaleDateString("pt-BR") + ".</small>";
+}
+const CAT = { "Cérebro": ["🧠", "#5b4bd6", "#9b87f5"], "Vínculo": ["💞", "#d6336c", "#ff8fab"], "Temperamento": ["🧬", "#0b7285", "#66d9e8"], "Sono": ["🌙", "#1e2a78", "#6c7bd9"], "Linguagem": ["🗣️", "#e8590c", "#ffc078"], "Brincar": ["🧪", "#2b8a3e", "#8ce99a"], "Emoções": ["🌈", "#862e9c", "#e599f7"], "Caráter": ["🌱", "#5c940d", "#c0eb75"], "Telas": ["📵", "#495057", "#adb5bd"], "Limites": ["🧭", "#1864ab", "#74c0fc"], "Motor": ["🚶", "#c92a2a", "#ffa8a8"], "Autonomia": ["🖐️", "#e67700", "#ffd43b"], "Comida": ["🥑", "#2f9e44", "#b2f2bb"], "Resiliência": ["🛡️", "#364fc7", "#91a7ff"] };
+const ART = [
+  ["Cérebro", "Seu bebê não nasce pronto: ele é construído", "Nos primeiros anos o cérebro cria conexões (sinapses) em ritmo altíssimo e depois poda as pouco usadas. O que se repete, como um rosto, uma voz ou uma brincadeira, se fortalece. Não é estimular em excesso: é repetir com afeto. (Center on the Developing Child, Harvard)", "Que rotinas o Ravi já antecipa sozinho? Isso é memória em ação."],
+  ["Vínculo", "Saque e devolva: o vai e vem que molda o cérebro", "Ele balbucia, aponta, olha. Você responde. Esse vai e vem ('serve and return') constrói a arquitetura do cérebro, segundo Harvard. Ignorar o gesto dele repetidamente é o que pesa, não um dia ruim.", "Quantas vezes hoje você parou e respondeu a um gesto dele?"],
+  ["Vínculo", "Errar o tom e voltar: o poder do reparo", "Estudos de Edward Tronick mostram que mãe/pai e bebê passam boa parte do tempo desencontrados. O que importa é o reparo. Cada vez que você erra, volta e conforta, ele aprende que relação aguenta conflito.", "Depois do último estresse, como foi o reencontro?"],
+  ["Temperamento", "Temperamento não é caráter", "Thomas e Chess descreveram traços inatos como intensidade, adaptabilidade, persistência e regularidade. Esse é o 'hardware'. Caráter (honestidade, generosidade, responsabilidade) se constrói depois, com exemplo e vínculo. O que ajuda é o encaixe entre ele e o ambiente.", "Ele é intenso ou suave? Persiste ou desiste? Novidade vira curiosidade ou cautela?"],
+  ["Sono", "Dormir é arquivar o aprendizado", "Num estudo com bebês de 15 meses, quem tirou soneca depois de aprender um padrão de linguagem artificial generalizou melhor (Gómez et al., 2006). Para 1 a 2 anos, a recomendação é 11 a 14 horas em 24h (AASM).", "Compare, no app, os dias de soneca boa com o humor dele."],
+  ["Linguagem", "Apontar vale mais que falar", "Aos 15 meses a meta é comunicar, não falar muito. O gesto de apontar aos 14 meses prediz vocabulário futuro (Rowe e Goldin-Meadow, 2009). E bebê aprende sons da língua em interação ao vivo, não só ouvindo áudio ou vídeo (Kuhl, 2003).", "Ele aponta, balbucia com entonação, entende 'me dá'?"],
+  ["Brincar", "Jogar o objeto 20 vezes é ciência", "Entre 12 e 18 meses o bebê experimenta: solta, bate, derruba para ver o que acontece. Piaget chamou isso de reações circulares terciárias. Não é birra nem bagunça, é pesquisa sobre gravidade e causa e efeito.", "Qual 'experimento' o Ravi repete mais?"],
+  ["Emoções", "Birra é freio imaturo, não maldade", "O córtex pré-frontal, que freia impulsos, amadurece até os 20 e poucos anos. Aos 15 meses o sistema ainda não tem freio. Seu cérebro calmo funciona como freio emprestado (co-regulação).", "O que acalma o Ravi mais rápido: colo, música ou ar livre?"],
+  ["Caráter", "A semente da generosidade já existe", "Aos 14 a 18 meses bebês ajudam espontaneamente um adulto com dificuldade, sem recompensa (Warneken e Tomasello, 2006). A tendência à cooperação nasce com ele. Cresce ou murcha conforme o ambiente.", "Ele reage ao choro de alguém? Oferece brinquedo?"],
+  ["Caráter", "Elogie o esforço, não o rótulo", "Pais que elogiam o processo ('você insistiu até encaixar!') têm filhos que, anos depois, acreditam mais que a inteligência cresce (Gunderson et al., 2013, bebês de 14 a 38 meses).", "Seus elogios falam do resultado ou do esforço?"],
+  ["Telas", "O que dizem OMS e AAP sobre telas", "A OMS não recomenda tela sentada para menores de 1 ano e orienta evitar entre 1 e 2. A AAP aceita videochamada e conteúdo escolhido, visto junto, antes dos 18 meses. O problema é o que a tela substitui: conversa, movimento e sono.", "Quantos minutos de tela rolaram hoje, e no lugar de quê?"],
+  ["Limites", "Firme e caloroso funciona", "Diana Baumrind descreveu o estilo autoritativo (afeto alto, limites claros), associado a crianças mais autônomas e sociáveis. Firme não é gritar: é limite curto, previsível e igual entre os três cuidadores.", "Seus 'nãos' são os mesmos entre os cuidadores?"],
+  ["Motor", "Andar: o relógio de cada um é diferente", "A OMS considera normal andar sozinho entre cerca de 6 e 17 meses. Comparar bebês é ruído. Vale mais observar a direção do progresso e conversar com o pediatra se algo parar de evoluir.", "Que movimento novo ele treinou esta semana?"],
+  ["Autonomia", "O 'eu faço!' e o 'não!' são saudáveis", "Erik Erikson viu entre 1 e 3 anos a tarefa de autonomia. Deixar tentar (mesmo sujando) constrói a confiança de que ele consegue. Ofereça duas escolhas simples.", "Em que ele insistiu em fazer sozinho hoje?"],
+  ["Comida", "Recusar o brócolis não é para sempre", "Estudos de Leann Birch mostram que aceitar um alimento novo costuma pedir muitas exposições, sem pressão. A primeira recusa não é gosto definitivo.", "Qual alimento ele recusou e vale oferecer de novo?"],
+  ["Resiliência", "Um adulto estável muda o destino", "Emmy Werner acompanhou crianças por décadas no Havaí. Entre as que superaram adversidades, o fator comum foi ao menos um adulto estável e afetuoso. Você não precisa ser perfeito, precisa ser presente.", "Quem são os 'adultos estáveis' do Ravi?"],
+  ["Caráter", "Como observar a personalidade dele", "Anote por 4 semanas: como reage a novidade, como lida com frustração, como busca consolo, como se comporta com estranhos. Padrões aparecem. É para isso que existe o Diário do Ravi.", "Responda hoje essas 4 perguntas só de olhar."]
+];
+function art(c, i) {
+  const [e, a, b] = CAT[c] || CAT["Cérebro"];
+  return "<svg viewBox='0 0 320 110' style='width:100%;border-radius:16px;display:block'><defs><linearGradient id='g" + i + "' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='" + a + "'/><stop offset='1' stop-color='" + b + "'/></linearGradient></defs><rect width='320' height='110' fill='url(#g" + i + ")'/><circle cx='40' cy='20' r='46' fill='#fff2'/><circle cx='290' cy='95' r='60' fill='#fff2'/><circle cx='230' cy='10' r='14' fill='#fff3'/><text x='160' y='72' font-size='56' text-anchor='middle'>" + e + "</text></svg>";
+}
+function blog() {
+  const n = Math.floor(Date.now() / 864e5), el = $("blog");
+  if (el.dataset.sig == n) return;
+  el.dataset.sig = n;
+  const body = (x, i) => art(x[0], i) + "<p><small>" + x[0] + "</small></p><h3 style='margin:4px 0'>" + x[1] + "</h3><p>" + x[2] + "</p><div class='letter'>🤔 <b>Pare e observe:</b> " + x[3] + "</div>";
+  const t = ART[n % ART.length];
+  el.innerHTML = "<section class='card'><div class='section-kicker'>📚 Dica de hoje · " + new Date().toLocaleDateString("pt-BR") + "</div>" + body(t, 99) + "<small>Conteúdo educativo com base em pesquisas, não substitui o pediatra.</small></section><section class='card'><h2 class='card-title'>🗂️ Biblioteca (" + ART.length + " artigos)</h2>" + ART.map((x, i) => "<details style='margin:8px 0'><summary><b>" + (CAT[x[0]]?.[0] || "") + " " + x[1] + "</b></summary>" + body(x, i) + "</details>").join("") + "</section>";
+}
+/* ---------- RENDER LOOP ---------- */
+function render() {
+  const m = ageMonths(), open = entries.find(e => !e.end);
+  $("age").textContent = Math.floor(m) + " meses e " + Math.floor((m % 1) * 30) + " dias";
+  $("toggle").disabled = !ready;
+  $("toggle").textContent = ready ? (open ? "☀️ Acordou · encerrar sono" : "😴 Dormiu · iniciar sono") : "Conectando...";
+  $("toggle").classList.toggle("on", !!open);
+  renderHeroAndSummary();
+  renderCounts();
+  renderFact();
+  timeline();
+  extra();
+  renderMoods();
+}
+
+/* ---------- FIREBASE SYNC ---------- */
+onSnapshot(sonoCol, snap => { entries = snap.docs.map(d => ({ id: d.id, ...d.data() })); ready = true; $("note").textContent = "🟢 Online e sincronizado com a família."; render(); }, () => { $("note").textContent = "🔴 Erro de conexão com o Firebase."; });
+onSnapshot(evCol, snap => { events = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => OPTS[e.k]); render(); }, () => {});
+onSnapshot(relCol, snap => { relatos = {}; snap.docs.forEach(d => relatos[d.id] = d.data()); render();
+  if (consultasList.length) { const old = consultasList; consultasList = [];
+    Promise.all(old.map((c, i) => setDoc(doc(db, "relatos", "c-" + Date.now() + "-" + i), { type: "consulta", t: Date.now(), ...c }))).then(() => saveLocal(CONSULT_KEY, []), () => { consultasList = old; }); } }, () => {});
+onSnapshot(emoCol, snap => { moods = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, () => { moods = safeJSON(MOOD_KEY, []); render(); });
+onSnapshot(fichaDoc, snap => { if (snap.exists()) { fichaData = snap.data() || {}; saveLocal(FICHA_KEY, fichaData); renderHeroAndSummary(); } }, () => {});
+
+render();
+showView("dashboard");
+setInterval(render, 30000);
+</script>
+</body>
+</html>
