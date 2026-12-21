@@ -319,6 +319,75 @@ const IDEAS = {
   dormindo: []
 };
 
+/* ---------- PEDAGOGA DEBOCHADA: PERFIS REAIS DO TIME ---------- */
+const TEAM_PROFILES = {
+  "grazi": {
+    nome: "Grazi",
+    papel: "Tia e babá (manhã até ~17h30)",
+    signo: "Leão com ascendente em Câncer",
+    rotina: "Faculdade de RH, namorado, igreja e segurando o rojão do dia inteiro.",
+    intros: [
+      "“Senta aí, Grazi. Uma leonina com ascendente em Câncer segurando o furacão o dia todo merece palco — mas a coordenação vai auditar SÓ o seu caderno.”",
+      "“Grazi, pausa nos estudos de RH e no namoro rapidinho: puxei só os SEUS registros e o seu humor pra gente ver como tá essa gestão de soneca.”"
+    ],
+    emptyTip: "Zero registros no seu nome, Grazi. Se a gente não anota, o lado leonino não ganha aplauso e o Ravi vira um vulcão às 17h30!",
+    heavyMoodTip: "Você tá no limite e tem faculdade de RH, igreja e vida pra tocar. Não segura o sono do Ravi 'pra ele dormir à noite' — soneca no escuro é o seu único descanso real!",
+    goodMoodTip: "Clima ótimo! Só mantém o Modo Caverna às 17h30 e zero TV. Você é a guardiã do relógio biológico desse menino.",
+    shortNapTip: "Sonecas curtas (<45 min) no seu turno cobram juros no seu próprio humor à tarde. Quarto bem escuro + ruído branco no primeiro bocejo!",
+    closing: "Você segura uma maratona de atleta olímpica todo dia, Grazi. Só não sabota o próprio descanso deixando ele virar elétrico!"
+  },
+  "gabi": {
+    nome: "Gabi",
+    papel: "Mãe do Ravi e dona do turno da noite",
+    signo: "Gêmeos com ascendente em Câncer",
+    rotina: "NOC, academia antes do trabalho, casa sozinha, comida, lista pra tudo, inglês, música, 10 páginas/dia e sem descanso desde 2022.",
+    intros: [
+      "“Gabi, larga a lista de tarefas por 30 segundos! Geminiana com ascendente em Câncer que quer abraçar o mundo merece uma auditoria sincera e sem culpa.”",
+      "“Oi, Gabi. Puxei só o seu caderno. Não descansa desde 2022, faz NOC, academia, inglês, música e 10 páginas por dia — bora ver se o Ravi tá te deixando respirar à noite.”"
+    ],
+    emptyTip: "Sem registros seus ainda, Gabi. E olha que você tem lista até pra respirar! Anota aí pra gente medir suas horas de paz.",
+    heavyMoodTip: "Mulher, você tá esgotada desde 2022! Larga o celular no modo avião às 18h30 e apaga essa luz às 19h30. Dormir às 23h não é aproveitar o filho, é você pagando a conta na academia amanhã.",
+    goodMoodTip: "Aí sim, maestrina da noite! Mantém o ritual sagrado (banho, livrinho, cama às 19h30) pra finalmente ganhar suas horas livres à noite.",
+    shortNapTip: "Se pegou soneca curta no seu plantão, não tenta compensar virando a noite. Antecipa a cama dele e salva o seu sono.",
+    closing: "Você não precisa dar conta do universo inteiro hoje, Gabi. O Ravi dormindo cedo é o seu plano oficial de sobrevivência!"
+  },
+  "gabriel": {
+    nome: "Gabriel",
+    papel: "Pai do Ravi (visita após TI + FDS: sáb 8h30–17h30 / dom 13h–17h30)",
+    signo: "Virgem com ascendente em Touro",
+    rotina: "TI em empresa de ônibus, segundo turno no Uber e mata a saudade do Ravi nos fins de semana.",
+    intros: [
+      "“Atenção, Gabriel: Virgem com ascendente em Touro! Disciplina e praticidade são seus sobrenomes. Bora auditar SÓ o seu plantão.”",
+      "“Fala, Gabriel. Puxei os seus registros entre o TI, o Uber e o fim de semana com o Ravi. Sem jogar a culpa na Gabi hoje, combinado?”"
+    ],
+    emptyTip: "Nenhum registro no seu nome ainda, Gabriel. Virginiano de respeito deixa tudo documentado no sistema!",
+    heavyMoodTip: "TI + Uber + saudade do filho é puxado mesmo. Só lembra: depois das 19h a balada fechou. Carinho quietinho vale mais que agito e devolve o Ravi até 17h30 pra Gabi também sobreviver.",
+    goodMoodTip: "Prático e no controle como um bom Virgem com asc. Touro. Mantém sonecas no escuro e zero telas no fim de semana!",
+    shortNapTip: "Soneca curta no fim de semana vira perrengue na segunda. Mantém o horário previsível e a cortina fechada.",
+    closing: "Menos cócegas perto das 19h e mais consistência. Você é o pilar de rotina do fim de semana desse menino!"
+  },
+  "vovó mônica": {
+    nome: "Vovó Mônica",
+    papel: "Avó e pastora (quarta e quinta com o Ravi)",
+    signo: "Gêmeos com ascendente em Touro",
+    rotina: "Pastora de igreja, dona das melhores brincadeiras e a pessoa com quem o Ravi mais se diverte.",
+    intros: [
+      "“Paz, Pastora Mônica! Geminiana com ascendente em Touro e a melhor parceira de brincadeira do Ravi — hora da auditoria carinhosa da coordenação.”",
+      "“Vovó Mônica, a senhora faz o Ravi rir mais que todo mundo! Bora ver só os seus registros e o seu humor nessa quarta/quinta.”"
+    ],
+    emptyTip: "Sem registros no nome da senhora ainda. Depois de tanta brincadeira boa, vale anotar só pra gente acompanhar o gasto de energia!",
+    heavyMoodTip: "Cuidar de neto dá trabalho até pra usina hidrelétrica de amor! Se bater o cansaço, não liga a TV pra ele ficar quietinho: sinal de sono é quarto escuro.",
+    goodMoodTip: "Que alegria boa! Gasta toda a bateria dele até as 17h00 e às 17h30 vira a chave para 'Vovó Bibliotecária' (luz amarela e livrinho).",
+    shortNapTip: "Soneca curta ou tarde demais (depois das 16h) atrapalha a noite da Gabi. Segura o ritmo calmo depois que ele acordar!",
+    closing: "O Ravi ama estar com a senhora, Vovó Mônica. Brincadeira de dia e calmaria às 17h30 é a receita de ouro!"
+  }
+};
+
+function getProfile(who) {
+  const k = (who || "").trim().toLowerCase();
+  return TEAM_PROFILES[k] || null;
+}
+
 const PED_INTROS = [
   "“Senta aí, {who}. Não vou cobrar o resto da casa hoje — vou auditar SÓ o seu caderno e o seu humor recente.”",
   "“{who}, respira fundo. A coordenação puxou os seus registros do começo ao fim e cruzou com o seu estado emocional.”",
@@ -499,20 +568,25 @@ function getUserRecentMoods(who) {
 
 function analyzeUser(who) {
   if (!who) return { moods: [], items: [["👤", "Identifique-se primeiro pra coordenação abrir o seu caderno.", "Plantão"]] };
+  const profile = getProfile(who);
   const mySleep = entries.filter(e => e.by === who || e.endedBy === who).sort((a, b) => a.start - b.start);
   const myEvents = events.filter(e => e.by === who).sort((a, b) => a.t - b.t);
   const myRelatos = Object.entries(relatos).filter(([, r]) => r && r.text && r.by === who).sort((a, b) => b[0].localeCompare(a[0]));
   const { recent: myMoods, isWithin48h } = getUserRecentMoods(who);
 
   const items = [];
+  if (profile) {
+    items.push(["✨", profile.signo + " · " + profile.papel, profile.nome]);
+  }
+
   if (!mySleep.length && !myEvents.length && !myRelatos.length) {
-    items.push(["📭", who + " não tem nenhum registro de sono, evento ou fofoca no próprio nome. Tá terceirizando ou só assistindo?", who]);
+    items.push(["📭", profile ? profile.emptyTip : (who + " não tem nenhum registro no próprio nome ainda. Tá terceirizando ou só assistindo?"), who]);
   } else {
     const doneSleep = mySleep.filter(e => e.end);
     const totalSleepMs = doneSleep.reduce((a, e) => a + dur(e), 0);
     const shortNaps = doneSleep.filter(e => !isNightE(e) && dur(e) < mn(45)).length;
     items.push(["⏱️", "Seu histórico: " + doneSleep.length + " sonos fechados (" + hm(totalSleepMs) + "), " + myEvents.length + " eventos e " + myRelatos.length + " relatos.", who]);
-    if (shortNaps >= 2) items.push(["☀️", "Você fechou " + shortNaps + " sonecas curtas (<45 min). Confere janela e escuro antes de entregar o bebê.", who]);
+    if (shortNaps >= 2) items.push(["☀️", profile ? profile.shortNapTip : ("Você fechou " + shortNaps + " sonecas curtas (<45 min). Confere janela e escuro!"), who]);
 
     const evCounts = {};
     myEvents.forEach(e => { evCounts[e.k] = (evCounts[e.k] || 0) + 1; });
@@ -531,24 +605,25 @@ function analyzeUser(who) {
   if (!myMoods.length) {
     items.push(["🧘", "Você não registrou seu estado emocional recentemente. Fingir que tá tudo bem não regula o cérebro do Ravi.", who]);
   } else {
-    const heavy = myMoods.filter(m => ["No limite", "Culpa 2000", "Preciso de um abraço"].includes(m.mood));
+    const heavy = myMoods.filter(m => ["No limite", "Culpa 2000", "Preciso de um abraço", "Cansado mas vivo"].includes(m.mood));
     const labels = myMoods.slice(0, 3).map(m => m.mood + " (" + tm(m.t) + ")").join(", ");
     const tag = isWithin48h ? "últimas 48h" : "mais recentes";
     if (heavy.length) {
-      items.push(["🚨", "Seu humor (" + tag + "): " + labels + ". Prioridade máxima: regular o adulto antes de cobrar o bebê.", who]);
+      items.push(["🚨", "Seu humor (" + tag + "): " + labels + ". " + (profile ? profile.heavyMoodTip : "Prioridade máxima: regular o adulto antes de cobrar o bebê."), who]);
     } else {
-      items.push(["🪷", "Seu humor (" + tag + "): " + labels + ". Clima decente pra segurar a onda.", who]);
+      items.push(["🪷", "Seu humor (" + tag + "): " + labels + ". " + (profile ? profile.goodMoodTip : "Clima decente pra segurar a onda."), who]);
     }
   }
 
-  return { moods: myMoods, items: items.slice(0, 6) };
+  return { moods: myMoods, items: items.slice(0, 7), profile };
 }
 
 function renderPedagog() {
   if (!pedOpen) return;
   const who = currentUser || "responsável";
   const audit = analyzeUser(who);
-  $("pedIntro").textContent = PED_INTROS[pedTone % PED_INTROS.length].replace("{who}", who);
+  const introList = audit.profile ? audit.profile.intros : PED_INTROS;
+  $("pedIntro").textContent = introList[pedTone % introList.length].replace("{who}", who);
 
   const mb = $("pedMoods"); mb.textContent = "";
   if (!audit.moods.length) {
@@ -567,7 +642,7 @@ function renderPedagog() {
     s.textContent = r[0] + " " + r[1]; w.className = "who"; w.textContent = r[2];
     li.append(s, w); ul.appendChild(li);
   });
-  $("pedClosing").textContent = "“" + PED_CLOSINGS[(pedTone + 1) % PED_CLOSINGS.length] + "”";
+  $("pedClosing").textContent = "“" + (audit.profile ? audit.profile.closing : PED_CLOSINGS[(pedTone + 1) % PED_CLOSINGS.length]) + "”";
 }
 
 $("openPed").onclick = () => {
@@ -618,15 +693,17 @@ $("saveMood").onclick = async () => {
 
 function summary() {
   const who = currentUser || "cuidador";
+  const profile = getProfile(who);
   const mySleep = entries.filter(e => e.by === who || e.endedBy === who).sort((a, b) => a.start - b.start);
   const myEvents = events.filter(e => e.by === who).sort((a, b) => a.t - b.t);
   const { recent: myMoods } = getUserRecentMoods(who);
   const L = [
-    "Faça uma análise individual (sem misturar os outros cuidadores) de " + who + " no cuidado do Ravi (nascido em 13/09/2025, " + Math.floor(ageMonths()) + " meses).",
-    "Avalie os registros de sono/eventos, o humor recente de " + who + " e dê conselhos práticos de regulação emocional e rotina.",
-    "",
-    "Estados de humor recentes de " + who + ":"
+    "Atue como a Pedagoga Debochada (ácida, certeira e acolhedora) e faça uma análise individual (sem misturar os outros cuidadores) de " + who + " no cuidado do Ravi (nascido em 13/09/2025, " + Math.floor(ageMonths()) + " meses)."
   ];
+  if (profile) {
+    L.push("Perfil: " + profile.papel + " | Signo: " + profile.signo + " | Rotina: " + profile.rotina);
+  }
+  L.push("Avalie os registros de sono/eventos, o humor recente de " + who + " e dê conselhos práticos de regulação emocional e rotina.", "", "Estados de humor recentes de " + who + ":");
   if (!myMoods.length) L.push("  - Nenhum registrado recentemente.");
   else myMoods.forEach(m => L.push("  - " + tm(m.t) + ": " + m.mood + (m.note ? " (" + m.note + ")" : "")));
   L.push("", "Sonos registrados por/com " + who + ":");
@@ -733,3 +810,4 @@ render(); setInterval(render, 30000);
 </script>
 </body>
 </html>
+```[cite: 1, 3]
