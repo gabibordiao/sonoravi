@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Operação Ravi</title>
+  <style>
+    :root {
+      --bg: #f4f3f9;
+      --surface: #ffffff;
+      --surface-2: #eceaf6;
+      --ink: #181826;
+      --muted: #5c5a72;
+      --line: #dcd8ee;
+      --accent: #4f46e5;
+      --accent-ink: #ffffff;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --bad: #dc2626;
+      --bad-bg: #fee2e2;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(24, 24, 38, 0.06);
+    }
+    body.night-mode {
+      --bg: #0d0e14;
+      --surface: #151722;
+      --surface-2: #1e2130;
+      --ink: #ececf4;
+      --muted: #9b9eb5;
+      --line: #2a2e42;
+      --accent: #818cf8;
+      --accent-ink: #0d0e14;
+      --ok-bg: rgba(22, 163, 74, 0.18);
+      --warn-bg: rgba(217, 119, 6, 0.2);
+      --bad-bg: rgba(220, 38, 38, 0.22);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-weight: 700;
+      transition: transform .1s ease, background .15s ease, border-color .15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    button.danger { background: var(--bad); color: #fff; border-color: transparent; }
+    button.soft { background: var(--surface-2); }
+    input, textarea, select {
+      width: 100%;
+      font: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+
+    main { max-width: 900px; margin: 0 auto; padding: 18px 16px 32px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .greeting { font-size: 13px; font-weight: 800; color: var(--accent); margin: 0 0 2px; }
+    h1 { margin: 0; font-size: clamp(24px, 5vw, 34px); letter-spacing: -0.03em; line-height: 1.05; }
+    .sub { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .hero { border-left: 6px solid var(--ok); }
+    .hero.warn { border-left-color: var(--warn); }
+    .hero.bad { border-left-color: var(--bad); }
+    .hero-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; background: var(--surface-2);
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); }
+    .hero-big { font-size: clamp(24px, 6vw, 36px); font-weight: 900; letter-spacing: -0.03em; margin: 10px 0 4px; }
+    .hero-next { font-weight: 700; color: var(--muted); margin: 0 0 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-top: 12px; }
+    .kpi { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+    .kpi small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi b { font-size: 16px; display: block; margin-top: 2px; }
+
+    .coach { border: 1.5px solid var(--accent); }
+    .coach.urgent { border-color: var(--bad); background: color-mix(in srgb, var(--bad-bg) 35%, var(--surface)); }
+    .coach h2 { margin: 8px 0 6px; font-size: 18px; }
+    .coach ol { margin: 0; padding-left: 18px; }
+    .coach li { margin: 4px 0; font-weight: 600; }
+
+    .sleep-btn {
+      width: 100%; padding: 16px; font-size: 17px; font-weight: 900;
+      border-radius: 16px; margin-bottom: 12px;
+    }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .q-btn {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 13px 8px; border-radius: 14px; font-size: 12.5px;
+    }
+    .q-btn i { font-style: normal; font-size: 22px; }
+    .q-count {
+      position: absolute; top: 6px; right: 7px;
+      min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .q-count.zero { background: var(--surface-2); color: var(--muted); }
+
+    ul.feed { list-style: none; margin: 0; padding: 0; }
+    ul.feed li {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px;
+    }
+    ul.feed li:first-child { border-top: 0; }
+    .who { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); margin-left: 6px; }
+    .icon-btn { border: 0; background: transparent; padding: 4px 6px; color: var(--muted); }
+    .icon-btn:hover { color: var(--ink); }
+
+    .mood-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .mood-btn.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .advice-box {
+      display: none; margin-top: 12px; padding: 14px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--line);
+    }
+    .advice-box.show { display: block; }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: flex; gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      background: var(--surface); border-top: 1px solid var(--line);
+    }
+    .bottom-nav button {
+      flex: 1; border: 0; background: transparent; border-radius: 10px;
+      padding: 8px 4px; font-size: 11.5px; font-weight: 800;
+    }
+    .bottom-nav button.active { background: var(--accent); color: var(--accent-ink); }
+    .view[hidden] { display: none !important; }
+
+    .chart-box svg { width: 100%; height: auto; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: -1px; }
+
+    dialog {
+      width: min(94vw, 540px); max-height: 90vh; overflow-y: auto;
+      border: 1px solid var(--line); border-radius: 20px; padding: 18px;
+      background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+    }
+    dialog::backdrop { background: rgba(10, 11, 18, 0.6); backdrop-filter: blur(2px); }
+    .dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .dlg-head h2 { margin: 0; font-size: 19px; }
+    .two { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .ficha-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .full { grid-column: 1 / -1; }
+    .lbl { display: block; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+
+    #login-screen {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px);
+    }
+    #login-screen.hidden { display: none; }
+    .login-card {
+      width: 100%; max-width: 400px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 22px; padding: 24px; box-shadow: var(--shadow);
+    }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+    .custom-row { display: flex; gap: 8px; }
+
+    #toast {
+      position: fixed; left: 50%; bottom: 82px; transform: translate(-50%, 16px);
+      background: var(--ink); color: var(--surface); padding: 10px 14px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: .2s; z-index: 90;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    #print-report { display: none; }
+    @media (max-width: 640px) {
+      .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ficha-grid, .two { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff !important; color: #111 !important; padding: 0 !important; }
+      main, .bottom-nav, #login-screen, dialog, #toast { display: none !important; }
+      #print-report { display: block !important; }
+      table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="login-screen" class="hidden">
+  <div class="login-card">
+    <p class="greeting" id="login-greeting">Olá!</p>
+    <h2 style="margin:0 0 4px">Operação Ravi</h2>
+    <p class="sub">Selecione quem assumiu o turno agora.</p>
+    <div class="presets">
+      <button type="button" data-user="Gabi">👩🏻 Gabi</button>
+      <button type="button" data-user="Grazi">👩🏽 Grazi</button>
+      <button type="button" data-user="Gabriel">👨🏻 Gabriel</button>
+      <button type="button" data-user="Vovó Mônica">👵🏻 Vovó Mônica</button>
+    </div>
+    <form class="custom-row" id="custom-user-form">
+      <input id="custom-user-input" placeholder="Outro cuidador..." required>
+      <button type="submit" class="primary">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<main>
+  <header class="topbar">
+    <div>
+      <p class="greeting" id="welcome-user">Olá!</p>
+      <h1>Operação Ravi</h1>
+      <p class="sub"><span id="today-date"></span> · <span id="age" class="tabular"></span></p>
+    </div>
+    <div class="actions-row">
+      <button type="button" class="soft" id="toggle-night">🌙 Quarto</button>
+      <button type="button" class="soft" id="open-ficha">🧒 Ficha</button>
+      <button type="button" id="switch-user">👤 Trocar</button>
+    </div>
+  </header>
+
+  <!-- ABA 1: HOJE -->
+  <section class="view" data-view="today">
+    <div class="card hero" id="hero" aria-live="polite">
+      <div class="hero-head">
+        <span class="badge" id="hBadge">Conectando</span>
+        <span class="sub tabular" id="hero-clock"></span>
+      </div>
+      <div class="hero-big tabular" id="hBig">—</div>
+      <p class="hero-next" id="hNext"></p>
+      <div id="hAlert" class="sub" style="color:var(--ink);font-weight:700"></div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </div>
+
+    <div class="card coach" id="turnCoach" aria-live="polite"></div>
+
+    <button type="button" class="sleep-btn primary tabular" id="toggle-sleep" disabled>Conectando...</button>
+
+    <div class="quick-grid">
+      <button type="button" class="q-btn" data-k="mamou"><span class="q-count zero" data-count="mamou">0</span><i>🍼</i>Mamou</button>
+      <button type="button" class="q-btn" data-k="refeicao"><span class="q-count zero" data-count="refeicao">0</span><i>🍽️</i>Comeu</button>
+      <button type="button" class="q-btn" data-k="brincadeira"><span class="q-count zero" data-count="brincadeira">0</span><i>🧩</i>Brincou</button>
+      <button type="button" class="q-btn" data-k="externa"><span class="q-count zero" data-count="externa">0</span><i>🌿</i>Passeou</button>
+      <button type="button" class="q-btn" data-k="humorRavi"><span class="q-count zero" data-count="humorRavi">0</span><i>😊</i>Humor</button>
+      <button type="button" class="q-btn" data-k="medicamento"><span class="q-count zero" data-count="medicamento">0</span><i>💊</i>Medicação</button>
+      <button type="button" class="q-btn" id="open-consultas"><span class="q-count zero" id="consultas-count">0</span><i>🩺</i>Consultas</button>
+      <button type="button" class="q-btn" id="open-shopping"><span class="q-count zero" id="shopping-count">0</span><i>🛒</i>Compras</button>
+    </div>
+
+    <div class="card">
+      <div class="hero-head">
+        <h2 style="margin:0;font-size:18px">Linha do tempo de hoje</h2>
+        <span class="sub" id="sync-status">Conectando...</span>
+      </div>
+      <ul class="feed tabular" id="timeline"></ul>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-weight:800;font-size:13px">Corrigir sono esquecido</summary>
+        <form id="manual-sleep-form" style="display:grid;gap:8px;margin-top:10px">
+          <input type="datetime-local" id="s-start" required>
+          <input type="datetime-local" id="s-end" required>
+          <button type="submit" class="primary">Salvar sono manual</button>
+        </form>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:18px">Missão & Diário</h2>
+      <div id="mission" style="margin:8px 0 14px"></div>
+      <details open>
+        <summary style="cursor:pointer;font-weight:800">🌙 Relato da noite</summary>
+        <div id="night-form" style="margin-top:8px"></div>
+      </details>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-weight:800">📓 Diário do Ravi</summary>
+        <div id="diary-form" style="margin-top:8px"></div>
+      </details>
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-weight:800">🔭 Radar semanal (Grazi)</summary>
+        <div id="assess-form" style="margin-top:8px"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ABA 2: ANÁLISES -->
+  <section class="view" data-view="charts" hidden>
+    <div class="card">
+      <h2 style="margin:0 0 6px">Resumo adaptativo (30 dias)</h2>
+      <div id="analysis-summary" class="sub"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 8px">Sono: noturno, sonecas e total (7d)</h2>
+      <div class="chart-box" id="chart-sleep"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 8px">Hora de dormir: real vs. janela ideal</h2>
+      <div class="chart-box" id="chart-bed"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 8px">Humor do Ravi & rotina (7d)</h2>
+      <div class="chart-box" id="chart-ravi-mood"></div>
+      <div class="chart-box" id="chart-activities" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ABA 3: DICAS -->
+  <section class="view" data-view="tips" hidden>
+    <div id="tips-container"></div>
+  </section>
+
+  <!-- ABA 4: CUIDADOR -->
+  <section class="view" data-view="caregiver" hidden>
+    <div class="card">
+      <h2 style="margin:0 0 4px" id="mood-question">Como você está agora?</h2>
+      <p class="sub">Cruza seu estado com a janela atual do Ravi e ajusta a orientação do turno.</p>
+      <div class="mood-grid" id="mood-grid">
+        <button type="button" class="mood-btn" data-mood="Tranquilo">🌿 Tranquilo</button>
+        <button type="button" class="mood-btn" data-mood="Feliz e conectado">☀️ Conectado</button>
+        <button type="button" class="mood-btn" data-mood="Sobrecarregado">🫠 Sobrecarregado</button>
+        <button type="button" class="mood-btn" data-mood="Irritado">🌋 Irritado</button>
+        <button type="button" class="mood-btn" data-mood="Ansioso">🌀 Ansioso</button>
+        <button type="button" class="mood-btn" data-mood="Triste ou desanimado">🌧️ Desanimado</button>
+        <button type="button" class="mood-btn" data-mood="Culpado">🫂 Culpado</button>
+        <button type="button" class="mood-btn" data-mood="Exausto">😴 Exausto</button>
+      </div>
+      <input id="mood-note" placeholder="Observação rápida (opcional)">
+      <div class="actions-row" style="margin-top:10px">
+        <button type="button" class="primary" id="save-mood">Salvar humor</button>
+        <button type="button" class="danger" id="send-sos">🚨 Pedir troca / SOS</button>
+      </div>
+      <div class="advice-box" id="mood-advice" aria-live="polite"></div>
+      <ul class="feed" id="mood-list" style="margin-top:12px"></ul>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px">Manual prático do seu perfil</h2>
+      <div id="caregiver-manual"></div>
+      <div id="caregiver-bars" class="kpi-grid" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px">Avaliações mensais</h2>
+      <details><summary style="font-weight:800;cursor:pointer">Temperamento</summary><div id="q-temp" style="margin-top:8px"></div></details>
+      <details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">Inteligência emocional</summary><div id="q-ie" style="margin-top:8px"></div></details>
+      <details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">MBTI</summary><div id="q-mbti" style="margin-top:8px"></div></details>
+      <details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">DISC</summary><div id="q-disc" style="margin-top:8px"></div></details>
+      <details style="margin-top:10px"><summary style="font-weight:800;cursor:pointer">Big Five</summary><div id="q-big" style="margin-top:8px"></div></details>
+    </div>
+  </section>
+
+  <!-- ABA 5: RELATÓRIO -->
+  <section class="view" data-view="report" hidden>
+    <div class="card">
+      <div class="hero-head">
+        <div>
+          <h2 style="margin:0">Relatório para consulta</h2>
+          <p class="sub">Consolidado de sono, rotina, diário, humor e consultas.</p>
+        </div>
+        <button type="button" class="primary" id="print-btn">Imprimir / PDF</button>
+      </div>
+      <div id="report-live" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Navegação">
+  <button type="button" class="active" data-view="today">🏠 Hoje</button>
+  <button type="button" data-view="charts">📊 Análises</button>
+  <button type="button" data-view="tips">🧠 Dicas</button>
+  <button type="button" class="nav-cg" data-view="caregiver">💛 Cuidador</button>
+  <button type="button" data-view="report">📄 Relatório</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- MODAIS -->
+<dialog id="sheet">
+  <div class="dlg-head">
+    <h2 id="s-title">Registrar</h2>
+    <button type="button" id="s-close">✕</button>
+  </div>
+  <div class="two">
+    <input type="time" id="s-time">
+    <input id="s-note" placeholder="Obs. (opcional)">
+  </div>
+  <div class="chips" id="s-chips"></div>
+</dialog>
+
+<dialog id="consultas-modal">
+  <div class="dlg-head">
+    <h2>🩺 Consultas e vacinas</h2>
+    <button type="button" id="close-consultas">✕</button>
+  </div>
+  <label class="lbl" for="c-next">Próxima consulta</label>
+  <input type="datetime-local" id="c-next">
+  <div class="actions-row" style="margin:8px 0 14px">
+    <button type="button" class="primary" id="save-next-consulta">Salvar data</button>
+    <button type="button" id="del-ped">Limpar data</button>
+  </div>
+  <form id="consulta-form" style="display:grid;gap:8px;margin-bottom:14px">
+    <div class="two">
+      <select id="c-kind"><option>Consulta</option><option>Vacina</option></select>
+      <input type="date" id="c-date" required>
+    </div>
+    <input id="c-doc" placeholder="Profissional / especialidade">
+    <textarea id="c-notes" rows="2" placeholder="Peso, altura, orientações..." required></textarea>
+    <button type="submit" class="primary">Adicionar registro</button>
+  </form>
+  <ul class="feed" id="consultas-list"></ul>
+</dialog>
+
+<dialog id="shopping-modal">
+  <div class="dlg-head">
+    <h2>🛒 Compras</h2>
+    <button type="button" id="close-shopping">✕</button>
+  </div>
+  <form id="shopping-form" class="custom-row" style="margin-bottom:12px">
+    <input id="shopping-input" placeholder="Ex: fralda G, pomada..." required>
+    <button type="submit" class="primary">Adicionar</button>
+  </form>
+  <ul class="feed" id="shopping-list"></ul>
+</dialog>
+
+<dialog id="ficha-modal">
+  <div class="dlg-head">
+    <h2>🧒 Ficha do Ravi</h2>
+    <button type="button" id="close-ficha">✕</button>
+  </div>
+  <form id="ficha-form" style="display:grid;gap:10px">
+    <div class="ficha-grid">
+      <div class="full"><label class="lbl" for="f-nome">Nome</label><input id="f-nome"></div>
+      <div><label class="lbl">Idade</label><input id="f-idade" readonly></div>
+      <div><label class="lbl" for="f-sangue">Tipo sanguíneo</label><input id="f-sangue"></div>
+      <div><label class="lbl" for="f-peso">Peso</label><input id="f-peso"></div>
+      <div><label class="lbl" for="f-altura">Altura</label><input id="f-altura"></div>
+      <div><label class="lbl" for="f-cpf">CPF</label><input id="f-cpf"></div>
+      <div><label class="lbl" for="f-rg">RG</label><input id="f-rg"></div>
+      <div class="full"><label class="lbl" for="f-med-data">Data das medidas</label><input type="date" id="f-med-data"></div>
+    </div>
+    <button type="submit" class="primary">Salvar ficha</button>
+  </form>
+</dialog>
+
+<section id="print-report"></section>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCG-2LfqGZnFgnDZxcUEaryvi7OU_cCRrA",
+  authDomain: "sono-ravi.firebaseapp.com",
+  projectId: "sono-ravi",
+  storageBucket: "sono-ravi.firebasestorage.app",
+  messagingSenderId: "1093079416201",
+  appId: "1:1093079416201:web:f733aac918aa714bfe3558",
+  measurementId: "G-LFHF2BCHNX"
+};
+
+const db = getFirestore(initializeApp(firebaseConfig));
+const sonoCol = collection(db, "sono");
+const evCol = collection(db, "eventos");
+const relCol = collection(db, "relatos");
+const emoCol = collection(db, "emocoes");
+const fichaDoc = doc(db, "config", "ficha_ravi");
+
+const BORN = new Date(2025, 8, 13);
+const USER_KEY = "sono_ravi_user";
+const NIGHT_KEY = "sono_ravi_night_mode";
+const MOOD_KEY = "sono_ravi_moods_local";
+const FICHA_KEY = "sono_ravi_ficha_local";
+const SHOP_KEY = "ravi_shopping_list";
+const CONSULT_KEY = "ravi_consultas_list";
+const NIGHT_MS = 4 * 36e5;
+const HEAVY_MOODS = ["Sobrecarregado", "Irritado", "Ansioso", "Triste ou desanimado", "Culpado", "Exausto"];
+const $ = id => document.getElementById(id);
+
+const OPTS = {
+  mamou: ["🍼 Mamou", ["Peito", "Mamadeira"]],
+  refeicao: ["🍽️ Comeu", ["Café", "Almoço", "Lanche", "Jantar", "Fruta"]],
+  brincadeira: ["🧩 Brincou", ["Livro", "Blocos", "Dança", "Bola", "Cesto do tesouro", "Bolhas"]],
+  externa: ["🌿 Passeou", ["Parquinho", "Passeio", "Sol", "Piscina"]],
+  humorRavi: ["😊 Humor", ["Alegre", "Tranquilo", "Curioso", "Irritado", "Triste", "Agitado", "Birra"]],
+  medicamento: ["💊 Medicação", ["Medicamento", "Vitamina", "Vacina", "Dose esquecida"]],
+  sos: ["🚨 SOS / Troca", ["Pedido de troca", "Limite atingido"]]
+};
+
+const Q = (q, o) => [q, o.split("|")];
+const SN = "Ainda não|Às vezes|Sim";
+const F = "1|2|3|4|5";
+const NOITE = [
+  Q("Quantas vezes acordou?", "Nenhuma|1 vez|2 vezes|3 ou mais"),
+  Q("Demorou pra pegar no sono?", "Rápido|15–30 min|30–60 min|> 1h"),
+  Q("Como adormeceu?", "Sozinho|No colo|Mamando|Cantiga"),
+  Q("Choro na noite?", "Nenhum|Leve|Forte|Terror noturno"),
+  Q("Mamou/comeu de madrugada?", "Não|Sim"),
+  Q("Onde dormiu?", "Berço/cama dele|Cama compartilhada|Outro"),
+  Q("Ambiente", "Escuro e silencioso|Luz|Barulho|Térmico"),
+  Q("Como acordou?", "Sorrindo|Tranquilo|Resmungando|Chorando")
+];
+const DIARY = [
+  Q("Acordou como?", "Alegre|Tranquilo|Choroso|Irritado"),
+  Q("Clima do dia", "Alegre|Tranquilo|Agitado|Irritado|Choroso"),
+  Q("Alimentação", "Comeu bem|Comeu pouco|Recusou"),
+  Q("Brincadeira destaque", "Livros|Blocos|Bola|Música/dança|Faz de conta|Ar livre"),
+  Q("Foco máximo", "< 2 min|2–5 min|> 5 min"),
+  Q("Energia física", "Baixa|Moderada|Alta"),
+  Q("Coordenação fina", SN),
+  Q("Fala/sons", "Poucos|Balbuciou|Palavras|Palavra nova"),
+  Q("Aponta/mostra", SN),
+  Q("Atende comando simples", SN),
+  Q("Interação social", "Buscou|Observou|Evitou|Grudado"),
+  Q("Birras", "Nenhuma|1–2|3+"),
+  Q("Desfecho", "Sozinho|Colo|Distração|Demorado"),
+  Q("Telas", "Nada|Até 30 min|> 30 min"),
+  Q("Saúde", "Bem|Dentes|Resfriado|Febre|Intestino")
+];
+const AREAS = {
+  Linguagem: ["3+ palavras além de mamã/papá", "Segue pedido sem gesto"],
+  Cognição: ["Imita ações", "Procura objeto escondido"],
+  Motor: ["Anda sozinho", "Empilha 2 blocos / usa colher"],
+  Socioemocional: ["Mostra objetos", "Demonstra afeto"],
+  "Autonomia e sono": ["Tenta colher/copo", "Aceita rotina de sono"]
+};
+const ASSESS = Object.entries(AREAS).flatMap(([a, l]) => l.map(t => Q(a + ": " + t, SN)));
+const TEMPS = ["Sanguíneo", "Colérico", "Melancólico", "Fleumático"];
+const TQ = ["Anima fácil", "Fala muito", "Assume frente", "Irrita com travas", "Detalhista", "Rumina", "Calmo sob pressão", "Evita conflito"].map(t => Q(t + " (1–5)", F));
+const IE = ["Percebe emoção", "Identifica gatilho", "Respira antes", "Recupera rápido", "Persiste cansado", "Cuida de si", "Lê o Ravi", "Escuta bem", "Pede ajuda", "Resolve sem atacar"].map(t => Q(t + " (1–5)", F));
+const T5 = l => l.map(t => Q(t + " (1–5)", F));
+const MBTI = T5(["Gente recarrega", "Puxa assunto", "Fato > palpite", "Passo a passo", "Lógica > emoção", "Fala direto", "Ama planejar", "Pendência incomoda"]);
+const DISC = T5(["Resultado rápido", "Comanda", "Convence fácil", "Anima ambiente", "Paciente", "Apoia", "Confere detalhes", "Regras claras"]);
+const BIG = T5(["Novidade", "Imaginação", "Organizado", "Conclui", "Sociável", "Energia alta", "Gentil cansado", "Empatia", "Preocupa-se", "Humor oscila"]);
+const BN = ["Abertura", "Organização", "Extroversão", "Gentileza", "Sensibilidade"];
+const DN = ["Dominância", "Influência", "Estabilidade", "Cautela"];
+
+const TIPS = [
+  ["Sono", "Janela estourada vira cortisol", "Quando o bebê passa do teto da janela, o organismo libera adrenalina e cortisol, dificultando o adormecer. Antecipar o escuro em 15 minutos costuma encurtar o choro."],
+  ["Vínculo", "Reparo vale mais que perfeição", "Perdeu a paciência? Baixe o tom, reconheça o cansaço e retome o contato. A previsibilidade do reparo constrói segurança."],
+  ["Telas", "Modo Caverna às 17h30", "Luz azul e cortes rápidos de vídeo competem com a melatonina. Troque telas no fim da tarde por luz amarela, livros e colo."],
+  ["Rotina", "Passagem de bastão objetiva", "Em vez de longos áudios, registre horário da última soneca, humor do turno e qualquer SOS."]
+];
+
+let entries = [], events = [], relatos = {}, moods = [];
+let fichaData = readJSON(FICHA_KEY, {});
+let shoppingItems = readJSON(SHOP_KEY, []);
+let localConsultas = readJSON(CONSULT_KEY, []);
+let currentUser = localStorage.getItem(USER_KEY) || "";
+let selectedMood = "";
+let ready = false, rafId = 0, toastTimer = null, sheetKey = null;
+
+function readJSON(k, fb) { try { return JSON.parse(localStorage.getItem(k) || "null") ?? fb; } catch { return fb; } }
+function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+function toast(msg) {
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+const pad = n => String(n).padStart(2, "0");
+const mn = x => x * 6e4;
+const hm = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return Math.floor(m / 60) + "h" + pad(m % 60); };
+const clock = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return pad(Math.floor(m / 60)) + ":" + pad(m % 60); };
+const tm = t => { const d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); };
+const ymd = t => { const d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const isNightHour = t => { const h = new Date(t).getHours(); return h >= 18 || h < 5; };
+const endOf = e => e.end || Date.now();
+const dur = e => Math.max(0, endOf(e) - e.start);
+const isNightSleep = e => isNightHour(e.start) && dur(e) >= NIGHT_MS;
+const ageMonths = () => (Date.now() - BORN.getTime()) / (30.44 * 864e5);
+const slug = () => (currentUser || "x").toLowerCase().replace(/\W+/g, "_");
+const monthKey = () => ymd(Date.now()).slice(0, 7);
+const weekKey = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); };
+const byType = type => Object.entries(relatos).filter(([, r]) => r.type === type).map(([id, r]) => ({ id, ...r })).sort((a, b) => String(a.date || a.t).localeCompare(String(b.date || b.t)));
+
+function bedClamp(t) {
+  const lo = new Date(t), hi = new Date(t);
+  lo.setHours(18, 0, 0, 0); hi.setHours(20, 30, 0, 0);
+  return Math.min(Math.max(t, lo.getTime()), hi.getTime());
+}
+
+/* Motor adaptativo de janelas (baseado em 14 dias, com limites de segurança) */
+function computeAdaptiveWindows() {
+  const two = ageMonths() < 17;
+  const base = (two ? [[150, 195], [180, 225], [210, 240]] : [[270, 330], [330, 360]]).map(w => w.map(mn));
+  const cut = Date.now() - 14 * 864e5;
+  const done = entries.filter(e => e.end && e.end > e.start).sort((a, b) => a.start - b.start);
+  const gaps = [];
+  for (let i = 1; i < done.length; i++) {
+    if (done[i].start >= cut && !isNightSleep(done[i])) {
+      const g = done[i].start - done[i - 1].end;
+      if (g >= mn(110) && g <= mn(390)) gaps.push(g);
+    }
+  }
+  if (gaps.length >= 4) {
+    const avgGap = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+    base[0] = [Math.max(mn(135), avgGap - mn(20)), Math.min(mn(255), avgGap + mn(20))];
+  }
+  return { base, win: i => base[Math.min(i, base.length - 1)] };
+}
+
+function getContext() {
+  const now = Date.now(), d = new Date(now), hhmm = d.getHours() * 60 + d.getMinutes();
+  const { base, win } = computeAdaptiveWindows();
+  const S = entries.filter(e => e.start).sort((a, b) => a.start - b.start);
+  const open = S.find(e => !e.end);
+  const done = S.filter(e => e.end);
+  const last = done[done.length - 1];
+  const lastNight = done.filter(isNightSleep).pop();
+  const naps = lastNight ? done.filter(e => e.start >= lastNight.end && !isNightSleep(e)) : [];
+  const napMs = naps.reduce((s, e) => s + dur(e), 0);
+  const aw = (!open && last) ? (now - last.end) : 0;
+  const wCurr = win(naps.length);
+  const who = currentUser.trim(), key = who.toLowerCase();
+  const latestMood = moods.filter(m => (m.by || "").trim().toLowerCase() === key && now - m.t <= 24 * 36e5).sort((a, b) => b.t - a.t)[0] || null;
+  const isHeavy = Boolean(latestMood && HEAVY_MOODS.includes(latestMood.mood));
+  return {
+    now, h: d.getHours(), hhmm, base, win, open, last, naps, napMs, aw, wCurr,
+    overdue: !open && last && aw > wCurr[1],
+    openWin: !open && last && aw >= wCurr[0] && aw <= wCurr[1],
+    shortNaps: naps.length > 0 && napMs < mn(90),
+    who, key, latestMood, isHeavy
+  };
+}
+
+function buildGuidance(ctx = getContext()) {
+  const { h, hhmm, open, naps, overdue, openWin, shortNaps, who, key, latestMood, isHeavy } = ctx;
+  if (!who) return { urgent: false, badge: "Turno", mood: "Sem cuidador", title: "Escolha quem está com o Ravi", steps: ["Toque em Trocar para iniciar o turno."] };
+  let urgent = Boolean(isHeavy || overdue), title = "", steps = [];
+  if (key.includes("grazi")) {
+    if (open) { title = "Soneca ativa: pause tarefas e prepare o lanche"; steps = ["Evite limpeza pesada durante a soneca.", "Encerre a última soneca até 15h30–16h se possível."]; }
+    else if (isHeavy) { title = "Cansaço alto no turno: corte estímulos"; steps = ["Quarto escuro e ruído branco ao primeiro sinal de sono.", "Não estique a janela tentando 'cansar' mais."]; }
+    else if (hhmm >= 17 * 60 + 15) { title = "17h30 Modo Caverna e passagem de bastão"; steps = ["Luz amarela, voz baixa e zero telas.", "Envie resumo de sonecas e evacuações."]; }
+    else if (overdue || openWin) { title = overdue ? "Janela vencida: leve para o quarto agora" : "Janela aberta: inicie a soneca"; steps = ["Escureça o ambiente antes do pico de cortisol.", "Se acordar em 30 min, tente emendar com calma."]; }
+    else { title = "Luz natural e gasto de energia"; steps = ["Priorize chão, movimento e ar livre.", "Observe bocejo ou esfregar de olhos."]; }
+  } else if (key.includes("gabi")) {
+    if (open && (h >= 19 || h < 6)) { title = "Noite em andamento: proteja seu descanso"; steps = ["Feche listas da casa por hoje.", "Em despertares noturnos, mantenha breu e mínimo estímulo."]; }
+    else if (isHeavy || shortNaps || !naps.length) { urgent = true; title = "Plano de contenção: encurte o ritual"; steps = ["Se pouca soneca hoje, antecipe a cama sem negociar.", "Modo avião e 2 minutos de pausa se bater o limite."]; }
+    else if (hhmm >= 18 * 60 + 20) { title = "Reta final para dormir às 19h30"; steps = ["Banho morno, pijama e 1–2 livros sem tela.", "Deite no escuro com presença calma."]; }
+    else { title = "Transição de turno e descompressão"; steps = ["Reduza notificações às 18h30.", "Mantenha cama noturna focada em sono."]; }
+  } else if (key.includes("gabriel")) {
+    const weekend = [0, 6].includes(new Date().getDay());
+    if (!weekend && hhmm >= 18 * 60 + 30) { urgent = true; title = "Teto de visita às 19h: desacelere já"; steps = ["Apenas colo calmo e voz baixa.", "Saia no horário para não atrasar o sono."]; }
+    else if (weekend && hhmm >= 17 * 60) { title = "Devolução até 17h30 com calma"; steps = ["Sem telas no fim da tarde.", "Informe horário do último despertar."]; }
+    else { title = "Vínculo previsível e zero telas"; steps = ["Priorize soneca no escuro se a janela abrir.", "Evite estímulos explosivos perto da cama."]; }
+  } else if (key.includes("mônica") || key.includes("monica")) {
+    if (hhmm >= 17 * 60 + 15) { title = "17h30: Modo Caverna ativado"; steps = ["Desligue TV e brinquedos com luz/som.", "Fique em leitura calma até a Gabi assumir."]; }
+    else { title = overdue || openWin ? "Troque a brincadeira pelo quarto" : "Energia no chão até 17h"; steps = ["Evite usar telas para acalmar.", "Registre início e fim das sonecas."]; }
+  } else {
+    title = open ? "Sono em curso: mantenha silêncio" : "Siga a janela atual do Ravi";
+    steps = ["Zero telas no fim da tarde.", "Registre o horário exato."];
+  }
+  return { urgent, badge: "Direção · " + who, mood: latestMood ? "Humor: " + latestMood.mood : "Sem humor hoje", title, steps };
+}
+
+/* Auth & Theme */
+function setUser(name) {
+  currentUser = (name || "").trim();
+  if (!currentUser) {
+    const last = localStorage.getItem(USER_KEY) || "";
+    $("login-greeting").textContent = last ? "Olá, " + last + "!" : "Olá!";
+    $("login-screen").classList.remove("hidden");
+    return;
+  }
+  localStorage.setItem(USER_KEY, currentUser);
+  $("login-screen").classList.add("hidden");
+  $("welcome-user").textContent = "Olá, " + currentUser + "!";
+  $("mood-question").textContent = currentUser.split(/\s+/)[0] + ", como você está agora?";
+  scheduleRender();
+}
+document.querySelectorAll(".presets button").forEach(b => b.onclick = () => setUser(b.dataset.user));
+$("custom-user-form").onsubmit = e => { e.preventDefault(); setUser($("custom-user-input").value); e.target.reset(); };
+$("switch-user").onclick = () => setUser("");
+
+function applyNight(on) {
+  document.body.classList.toggle("night-mode", on);
+  writeJSON(NIGHT_KEY, on);
+  $("toggle-night").textContent = on ? "☀️ Dia" : "🌙 Quarto";
+}
+$("toggle-night").onclick = () => applyNight(!document.body.classList.contains("night-mode"));
+applyNight(Boolean(readJSON(NIGHT_KEY, false)));
+
+/* Navigation */
+function showView(view) {
+  document.querySelectorAll(".view").forEach(el => { el.hidden = el.dataset.view !== view; });
+  document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  if (view === "charts") renderCharts();
+  if (view === "report") renderReport();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".bottom-nav button").forEach(b => b.onclick = () => showView(b.dataset.view));
+
+/* Renderers */
+function renderHero() {
+  const ctx = getContext(), d = new Date(ctx.now);
+  $("today-date").textContent = d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" });
+  $("hero-clock").textContent = tm(ctx.now);
+  const m = ageMonths();
+  $("age").textContent = Math.floor(m) + "m " + Math.floor((m % 1) * 30) + "d";
+
+  let lv = "ok", badge = "No ritmo", big = "Sem registros ainda", next = "", alert = "Toque em Dormiu quando o Ravi apagar.";
+  if (ctx.open) {
+    badge = "Dormindo";
+    big = "Dormindo há " + clock(ctx.now - ctx.open.start);
+    next = isNightHour(ctx.open.start) ? "Despertar estimado: ~" + tm(ctx.open.start + 11 * 36e5) : "Janela de soneca: " + tm(ctx.open.start + mn(60)) + "–" + tm(ctx.open.start + mn(90));
+    alert = ctx.now - ctx.open.start > mn(120) ? (lv = "warn", "Soneca longa (> 2h): avalie acordar com suavidade.") : "Ambiente escuro e silencioso.";
+  } else if (ctx.last) {
+    badge = "Acordado";
+    big = "Acordado há " + clock(ctx.aw);
+    const left = (m < 17 ? 2 : 1) - ctx.naps.length;
+    if (left > 0 && ctx.h < 16) {
+      next = "Próxima soneca: " + tm(ctx.last.end + ctx.wCurr[0]) + "–" + tm(ctx.last.end + ctx.wCurr[1]);
+      if (ctx.overdue) { lv = "bad"; badge = "Janela vencida"; alert = "Passou do teto: priorize soneca agora."; }
+      else if (ctx.openWin) { lv = "warn"; badge = "Janela aberta"; alert = "Sinais de sono pedem quarto agora."; }
+      else alert = "Janela adaptativa ativa (14d).";
+    } else {
+      const bed = bedClamp(ctx.last.end + ctx.base[ctx.base.length - 1][0]);
+      next = "Cama sugerida: ~" + tm(ctx.shortNaps ? Math.max(new Date().setHours(18, 0, 0, 0), bed - mn(30)) : bed);
+      alert = ctx.shortNaps ? (lv = "warn", "Sonecas curtas hoje: antecipe o ritual.") : "Foque no Modo Caverna às 17h30.";
+    }
+  }
+  $("hero").className = "card hero " + lv;
+  $("hBadge").className = "badge " + lv;
+  $("hBadge").textContent = badge;
+  $("hBig").textContent = big;
+  $("hNext").textContent = next;
+  $("hAlert").textContent = alert;
+
+  const ds = new Date(d).setHours(0, 0, 0, 0);
+  const todaySleep = entries.filter(e => e.start < ctx.now && endOf(e) > ds);
+  const totalMs = todaySleep.reduce((s, e) => s + Math.max(0, Math.min(endOf(e), ctx.now) - Math.max(e.start, ds)), 0);
+  const pend = shoppingItems.filter(x => !x.done).length;
+  $("kpi-grid").innerHTML = [
+    ["Sonecas hoje", ctx.naps.length + " · " + hm(ctx.napMs)],
+    ["Total 24h (dia)", hm(totalMs)],
+    ["Pediatra", fichaData.pediatra ? new Date(fichaData.pediatra).toLocaleDateString("pt-BR") : "Agendar"],
+    ["Compras", pend + " pendente(s)"]
+  ].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join("");
+}
+
+function renderCoach() {
+  const g = buildGuidance();
+  const el = $("turnCoach");
+  el.className = "card coach" + (g.urgent ? " urgent" : "");
+  el.innerHTML = `
+    <div class="hero-head"><span class="badge ${g.urgent ? "bad" : ""}">${g.badge}</span><span class="sub">${g.mood}</span></div>
+    <h2>${g.title}</h2>
+    <ol>${g.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+    <div class="actions-row" style="margin-top:10px">
+      <button type="button" class="soft" id="go-mood">Atualizar humor</button>
+      <button type="button" class="soft" id="go-sos">Pedir troca/SOS</button>
+    </div>`;
+  $("go-mood").onclick = () => showView("caregiver");
+  $("go-sos").onclick = sendSOS;
+}
+
+function renderCounts() {
+  const td = dayKey(Date.now());
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const n = events.filter(e => e.k === el.dataset.count && dayKey(e.t) === td).length;
+    el.textContent = n;
+    el.classList.toggle("zero", n === 0);
+  });
+  const pend = shoppingItems.filter(x => !x.done).length;
+  $("shopping-count").textContent = pend; $("shopping-count").classList.toggle("zero", pend === 0);
+  const cN = byType("consulta").length;
+  $("consultas-count").textContent = cN; $("consultas-count").classList.toggle("zero", cN === 0);
+}
+
+function renderTimeline() {
+  const td = dayKey(Date.now()), list = [];
+  entries.forEach(e => { if (dayKey(e.start) === td || dayKey(endOf(e)) === td) list.push({ t: e.start, col: "sono", e }); });
+  events.forEach(e => { if (dayKey(e.t) === td) list.push({ t: e.t, col: "eventos", e }); });
+  list.sort((a, b) => b.t - a.t);
+  const ul = $("timeline"); ul.innerHTML = "";
+  if (!list.length) { ul.innerHTML = `<li class="sub">Nenhum registro hoje.</li>`; return; }
+  list.forEach(({ col, e }) => {
+    const li = document.createElement("li");
+    const txt = document.createElement("span");
+    if (col === "sono") txt.textContent = (isNightSleep(e) ? "🌙 " : "☀️ ") + tm(e.start) + " → " + (e.end ? tm(e.end) : "agora") + " · " + hm(dur(e));
+    else txt.textContent = (OPTS[e.k]?.[0]?.split(" ")[0] || "•") + " " + tm(e.t) + " " + e.label + (e.note ? " · " + e.note : "");
+    if (e.by) { const w = document.createElement("span"); w.className = "who"; w.textContent = e.by; txt.appendChild(w); }
+    const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "×";
+    del.onclick = async () => { if (confirm("Apagar registro?")) await deleteDoc(doc(db, col, e.id)); };
+    li.append(txt, del); ul.appendChild(li);
+  });
+}
+
+function renderMoods() {
+  const td = dayKey(Date.now());
+  const mine = moods.filter(m => (m.by || "").toLowerCase() === currentUser.toLowerCase() && dayKey(m.t) === td).sort((a, b) => b.t - a.t);
+  const ul = $("mood-list"); ul.innerHTML = "";
+  if (!mine.length) { ul.innerHTML = `<li class="sub">Nenhum check-in hoje.</li>`; return; }
+  mine.forEach(m => {
+    const li = document.createElement("li");
+    li.textContent = tm(m.t) + " · " + m.mood + (m.note ? " — " + m.note : "");
+    ul.appendChild(li);
+  });
+}
+
+/* Forms (NOITE agora está declarada antes!) */
+function mountForm(hostId, id, type, qs) {
+  const el = $(hostId), old = relatos[id], sig = id + "_" + (old?.t || 0) + "_" + currentUser;
+  if (el.dataset.sig === sig) return;
+  el.dataset.sig = sig;
+  let idx = 0;
+  const ans = qs.map(([q], k) => ({ q, v: old?.a?.[k]?.v || "", c: old?.a?.[k]?.c || "" }));
+  const draw = () => {
+    const [q, opts] = qs[idx];
+    el.innerHTML = `
+      <div class="sub">Pergunta ${idx + 1}/${qs.length}${old ? " · Salvo por " + old.by : ""}</div>
+      <div style="font-weight:800;margin:6px 0">${q}</div>
+      <div class="chips">${opts.map(o => `<button type="button" class="${ans[idx].v === o ? "primary" : ""}" data-opt="${o}">${o}</button>`).join("")}</div>
+      <input style="margin-top:8px" placeholder="Observação (opcional)" value="${ans[idx].c.replace(/"/g, """)}">
+      <div class="actions-row" style="margin-top:8px">
+        <button type="button" data-step="-1" ${idx === 0 ? "disabled" : ""}>←</button>
+        <button type="button" data-step="1" ${idx === qs.length - 1 ? "disabled" : ""}>→</button>
+        <button type="button" class="primary" id="save-q">Salvar</button>
+      </div>`;
+    el.querySelector("input").oninput = e => { ans[idx].c = e.target.value; };
+    el.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => { ans[idx].v = b.dataset.opt; draw(); });
+    el.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { idx += Number(b.dataset.step); draw(); });
+    el.querySelector("#save-q").onclick = async () => {
+      if (!currentUser) return setUser("");
+      await setDoc(doc(db, "relatos", id), { type, t: Date.now(), by: currentUser, a: ans });
+      toast("Salvo!");
+    };
+  };
+  draw();
+}
+
+function buildCaregiverManual() {
+  const mine = t => byType(t).filter(r => r.by === currentUser);
+  const tp = mine("temp").at(-1), ie = mine("ie").at(-1), mb = mine("mbti").at(-1), d = mine("disc").at(-1), b = mine("big").at(-1);
+  const scores = (r, n) => Array.from({ length: n }, (_, i) => ((+r?.a?.[i * 2]?.v || 0) + (+r?.a?.[i * 2 + 1]?.v || 0)) * 10);
+  if (!tp) { $("caregiver-manual").innerHTML = `<p class="sub">Responda Temperamento para gerar seu manual.</p>`; $("caregiver-bars").innerHTML = ""; return; }
+  const ts = scores(tp, 4), top = TEMPS[ts.indexOf(Math.max(...ts))];
+  $("caregiver-manual").innerHTML = `<p><b>Perfil predominante: ${top}</b>${mb ? " · " + mb.a.map((_, i) => i < 4 ? (scores(mb, 4)[i] >= 60 ? "ESTJ"[i] : "INFP"[i]) : "").join("") : ""}</p><p class="sub">Foco prático: reduza exigências quando o cansaço subir e mantenha o mesmo limite entre os adultos.</p>`;
+  const bars = [
+    ...TEMPS.map((n, i) => [n, ts[i] + "%"]),
+    ...(ie ? [["IE", Math.round(ie.a.reduce((s, x) => s + (+x.v || 0), 0) / 50 * 100) + "%"]] : []),
+    ...(d ? DN.map((n, i) => [n, scores(d, 4)[i] + "%"]) : []),
+    ...(b ? BN.map((n, i) => [n, scores(b, 5)[i] + "%"]) : [])
+  ];
+  $("caregiver-bars").innerHTML = bars.map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join("");
+}
+
+function renderMissionAndTips() {
+  const av = byType("avaliacao").at(-1);
+  const areas = Object.keys(AREAS);
+  const focusArea = av ? areas[(new Date().getDay() + 6) % areas.length] : "Autonomia e sono";
+  $("mission").innerHTML = `<b>Foco de hoje (${focusArea}):</b> ${AREAS[focusArea][0]}. Reserve 10 minutos sem telas.`;
+  $("tips-container").innerHTML = TIPS.map(([cat, title, body]) => `<div class="card"><span class="badge">${cat}</span><h3 style="margin:8px 0 4px">${title}</h3><p class="sub" style="color:var(--ink)">${body}</p></div>`).join("");
+}
+
+function svgBars(hostId, labels, series, colors) {
+  const host = $(hostId); if (!host) return;
+  const w = 660, h = 200, l = 36, r = 12, t = 14, b = 30, pw = w - l - r, ph = h - t - b;
+  const max = Math.max(1, ...series.flatMap(s => s.values));
+  const gw = pw / Math.max(1, labels.length);
+  let rects = "";
+  labels.forEach((lab, i) => {
+    const gx = l + i * gw + 4, bw = Math.max(6, (gw - 10) / series.length - 2);
+    series.forEach((s, j) => {
+      const val = s.values[i] || 0, bh = (val / max) * ph;
+      rects += `<rect x="${gx + j * (bw + 2)}" y="${t + ph - bh}" width="${bw}" height="${Math.max(1, bh)}" fill="${colors[j]}" rx="3"/>`;
+    });
+    rects += `<text x="${l + i * gw + gw / 2}" y="${h - 8}" text-anchor="middle" font-size="11" fill="currentColor">${lab}</text>`;
+  });
+  host.innerHTML = `<svg viewBox="0 0 ${w} ${h}">${rects}</svg><div class="legend">${series.map((s, i) => `<span><i class="dot" style="background:${colors[i]}"></i>${s.name}</span>`).join("")}</div>`;
+}
+
+function renderCharts() {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - (6 - i)); d.setHours(0, 0, 0, 0);
+    const ds = d.getTime(), de = ds + 864e5;
+    const sl = entries.filter(e => e.start < de && endOf(e) > ds);
+    const clip = e => Math.max(0, Math.min(endOf(e), de) - Math.max(e.start, ds)) / 36e5;
+    const night = sl.filter(isNightSleep).reduce((a, e) => a + clip(e), 0);
+    const nap = sl.filter(e => !isNightSleep(e)).reduce((a, e) => a + clip(e), 0);
+    return { key: dayKey(d), label: pad(d.getDate()) + "/" + pad(d.getMonth() + 1), night, nap };
+  });
+  svgBars("chart-sleep", days.map(d => d.label), [
+    { name: "Noturno (h)", values: days.map(d => +d.night.toFixed(1)) },
+    { name: "Sonecas (h)", values: days.map(d => +d.nap.toFixed(1)) }
+  ], ["#4f46e5", "#f59e0b"]);
+  svgBars("chart-ravi-mood", OPTS.humorRavi[1], [
+    { name: "Registros", values: OPTS.humorRavi[1].map(m => events.filter(e => e.k === "humorRavi" && e.label === m).length) }
+  ], ["#16a34a"]);
+  svgBars("chart-activities", days.map(d => d.label), [
+    { name: "Mamou", values: days.map(d => events.filter(e => e.k === "mamou" && dayKey(e.t) === d.key).length) },
+    { name: "Comeu", values: days.map(d => events.filter(e => e.k === "refeicao" && dayKey(e.t) === d.key).length) },
+    { name: "Brincou", values: days.map(d => events.filter(e => e.k === "brincadeira" && dayKey(e.t) === d.key).length) }
+  ], ["#4f46e5", "#0ea5e9", "#ec4899"]);
+  const done = entries.filter(e => e.end).sort((a, b) => a.start - b.start);
+  const beds = done.filter(isNightSleep).slice(-14);
+  const bLabels = beds.map(e => pad(new Date(e.start).getDate()) + "/" + pad(new Date(e.start).getMonth() + 1));
+  const bVals = beds.map(e => { const t = new Date(e.start); return +(t.getHours() + t.getMinutes() / 60).toFixed(2); });
+  svgBars("chart-bed", bLabels.length ? bLabels : ["—"], [{ name: "Hora real (h)", values: bVals.length ? bVals : [0] }], ["#8b5cf6"]);
+  $("analysis-summary").textContent = `${done.length} blocos de sono registrados · ${events.length} eventos · ${moods.length} check-ins de cuidadores.`;
+}
+
+function renderReport() {
+  const html = `
+    <p><b>Gerado:</b> ${new Date().toLocaleString("pt-BR")} · <b>Cuidador:</b> ${currentUser || "—"}</p>
+    <p><b>Ficha:</b> ${fichaData.nome || "Ravi"} · Peso: ${fichaData.peso || "—"} · Altura: ${fichaData.altura || "—"}</p>
+    <table><thead><tr><th>Data/Hora</th><th>Tipo</th><th>Detalhe</th><th>Por</th></tr></thead><tbody>
+      ${events.slice(-40).reverse().map(e => `<tr><td>${new Date(e.t).toLocaleString("pt-BR")}</td><td>${OPTS[e.k]?.[0] || e.k}</td><td>${e.label}${e.note ? " · " + e.note : ""}</td><td>${e.by || "—"}</td></tr>`).join("")}
+    </tbody></table>`;
+  $("report-live").innerHTML = html;
+  $("print-report").innerHTML = `<h2>Operação Ravi — Relatório</h2>` + html;
+}
+
+function render() {
+  renderHero(); renderCoach(); renderCounts(); renderTimeline(); renderMoods(); renderMissionAndTips(); buildCaregiverManual();
+  const td = ymd(Date.now()), u = slug(), m = monthKey();
+  mountForm("night-form", "q-noite-" + td, "noite", NOITE);
+  mountForm("diary-form", "q-diario-" + td, "diario", DIARY);
+  if (/grazi/i.test(currentUser)) mountForm("assess-form", "q-ravi-" + weekKey(), "avaliacao", ASSESS);
+  else $("assess-form").innerHTML = `<p class="sub">Radar semanal reservado para a Grazi.</p>`;
+  mountForm("q-temp", "q-temp-" + m + "-" + u, "temp", TQ);
+  mountForm("q-ie", "q-ie-" + m + "-" + u, "ie", IE);
+  mountForm("q-mbti", "q-mbti-" + m + "-" + u, "mbti", MBTI);
+  mountForm("q-disc", "q-disc-" + m + "-" + u, "disc", DISC);
+  mountForm("q-big", "q-big-" + m + "-" + u, "big", BIG);
+  if (!$("charts").hidden) renderCharts();
+  if (!$("report").hidden) renderReport();
+}
+
+function scheduleRender() {
+  if (document.hidden || rafId) return;
+  rafId = requestAnimationFrame(() => { rafId = 0; render(); });
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) scheduleRender(); });
+
+/* Actions */
+$("toggle-sleep").onclick = async () => {
+  if (!currentUser) return setUser("");
+  $("toggle-sleep").disabled = true;
+  try {
+    const open = entries.find(e => !e.end);
+    if (open) { await updateDoc(doc(db, "sono", open.id), { end: Date.now(), endedBy: currentUser }); toast("☀️ Despertar registrado."); }
+    else { await addDoc(sonoCol, { start: Date.now(), end: null, by: currentUser }); toast("😴 Sono iniciado."); }
+  } finally { $("toggle-sleep").disabled = false; }
+};
+
+$("manual-sleep-form").onsubmit = async e => {
+  e.preventDefault();
+  if (!currentUser) return setUser("");
+  const s = new Date($("s-start").value).getTime(), end = new Date($("s-end").value).getTime();
+  if (!(end > s)) return toast("Horário final deve ser maior.");
+  await addDoc(sonoCol, { start: s, end, by: currentUser });
+  e.target.reset(); toast("Sono manual salvo.");
+};
+
+document.querySelectorAll(".q-btn[data-k]").forEach(b => b.onclick = () => {
+  if (!currentUser) return setUser("");
+  sheetKey = b.dataset.k;
+  $("s-title").textContent = OPTS[sheetKey][0];
+  const n = new Date();
+  $("s-time").value = pad(n.getHours()) + ":" + pad(n.getMinutes());
+  $("s-note").value = "";
+  $("s-chips").innerHTML = "";
+  OPTS[sheetKey][1].forEach(label => {
+    const btn = document.createElement("button"); btn.type = "button"; btn.textContent = label;
+    btn.onclick = async () => {
+      const [hh, mm] = $("s-time").value.split(":").map(Number);
+      const t = new Date(); t.setHours(hh, mm, 0, 0);
+      await addDoc(evCol, { t: t.getTime(), k: sheetKey, label, note: $("s-note").value.trim(), by: currentUser });
+      $("sheet").close(); toast("Registrado: " + label);
+    };
+    $("s-chips").appendChild(btn);
+  });
+  $("sheet").showModal();
+});
+$("s-close").onclick = () => $("sheet").close();
+
+document.querySelectorAll(".mood-btn").forEach(b => b.onclick = () => {
+  selectedMood = b.dataset.mood;
+  document.querySelectorAll(".mood-btn").forEach(x => x.classList.toggle("active", x === b));
+});
+$("save-mood").onclick = async () => {
+  if (!currentUser) return setUser("");
+  if (!selectedMood) return toast("Escolha um humor.");
+  const rec = { t: Date.now(), mood: selectedMood, note: $("mood-note").value.trim(), by: currentUser };
+  try { await addDoc(emoCol, rec); } catch { moods.push({ id: "local-" + Date.now(), ...rec }); writeJSON(MOOD_KEY, moods); }
+  const ctx = getContext(); ctx.latestMood = rec; ctx.isHeavy = HEAVY_MOODS.includes(selectedMood);
+  const g = buildGuidance(ctx);
+  $("mood-advice").innerHTML = `<b>${g.title}</b><ol>${g.steps.map(s => `<li>${s}</li>`).join("")}</ol>`;
+  $("mood-advice").classList.add("show");
+  $("mood-note").value = "";
+  toast("Humor salvo.");
+};
+
+async function sendSOS() {
+  if (!currentUser) return setUser("");
+  await addDoc(evCol, { t: Date.now(), k: "sos", label: "Pedido de troca / SOS", note: "Turno de " + currentUser, by: currentUser });
+  toast("🚨 Alerta de troca registrado para a família.");
+}
+$("send-sos").onclick = sendSOS;
+
+/* Shopping */
+function renderShopping() {
+  const ul = $("shopping-list"); ul.innerHTML = "";
+  shoppingItems.forEach((it, i) => {
+    const li = document.createElement("li");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!it.done; cb.style.width = "auto";
+    cb.onchange = () => { shoppingItems[i].done = cb.checked; writeJSON(SHOP_KEY, shoppingItems); renderShopping(); scheduleRender(); };
+    const span = document.createElement("span"); span.textContent = it.text; if (it.done) span.style.textDecoration = "line-through";
+    const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "×";
+    del.onclick = () => { shoppingItems.splice(i, 1); writeJSON(SHOP_KEY, shoppingItems); renderShopping(); scheduleRender(); };
+    li.append(cb, span, del); ul.appendChild(li);
+  });
+}
+$("open-shopping").onclick = () => { renderShopping(); $("shopping-modal").showModal(); };
+$("close-shopping").onclick = () => $("shopping-modal").close();
+$("shopping-form").onsubmit = e => {
+  e.preventDefault();
+  shoppingItems.push({ text: $("shopping-input").value.trim(), done: false });
+  $("shopping-input").value = "";
+  writeJSON(SHOP_KEY, shoppingItems); renderShopping(); scheduleRender();
+};
+
+/* Consultas & Ficha */
+function renderConsultasModal() {
+  $("c-next").value = fichaData.pediatra || "";
+  const ul = $("consultas-list"); ul.innerHTML = "";
+  byType("consulta").reverse().forEach(c => {
+    const li = document.createElement("li");
+    li.textContent = `${c.date || ""} · ${c.kind || "Consulta"} · ${c.notes}`;
+    ul.appendChild(li);
+  });
+}
+$("open-consultas").onclick = () => { $("c-date").value = ymd(Date.now()); renderConsultasModal(); $("consultas-modal").showModal(); };
+$("close-consultas").onclick = () => $("consultas-modal").close();
+$("save-next-consulta").onclick = async () => {
+  fichaData.pediatra = $("c-next").value; writeJSON(FICHA_KEY, fichaData);
+  try { await setDoc(fichaDoc, fichaData, { merge: true }); } catch {}
+  renderConsultasModal(); scheduleRender(); toast("Consulta salva.");
+};
+$("del-ped").onclick = async () => {
+  fichaData.pediatra = ""; writeJSON(FICHA_KEY, fichaData);
+  try { await setDoc(fichaDoc, fichaData, { merge: true }); } catch {}
+  renderConsultasModal(); scheduleRender();
+};
+$("consulta-form").onsubmit = async e => {
+  e.preventDefault();
+  await addDoc(relCol, { type: "consulta", t: Date.now(), kind: $("c-kind").value, date: $("c-date").value, doc: $("c-doc").value.trim(), notes: $("c-notes").value.trim(), by: currentUser || "Cuidador" });
+  e.target.reset(); renderConsultasModal(); scheduleRender(); toast("Registro salvo.");
+};
+
+$("open-ficha").onclick = () => {
+  const m = ageMonths();
+  $("f-idade").value = Math.floor(m) + "m " + Math.floor((m % 1) * 30) + "d";
+  ["nome", "sangue", "peso", "altura", "cpf", "rg", "medData"].forEach(k => {
+    const id = "f-" + k.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
+    if ($(id)) $(id).value = fichaData[k] || "";
+  });
+  $("ficha-modal").showModal();
+};
+$("close-ficha").onclick = () => $("ficha-modal").close();
+$("ficha-form").onsubmit = async e => {
+  e.preventDefault();
+  fichaData = {
+    ...fichaData,
+    nome: $("f-nome").value.trim(), sangue: $("f-sangue").value.trim(),
+    peso: $("f-peso").value.trim(), altura: $("f-altura").value.trim(),
+    cpf: $("f-cpf").value.trim(), rg: $("f-rg").value.trim(),
+    medData: $("f-med-data").value, updated: Date.now()
+  };
+  writeJSON(FICHA_KEY, fichaData);
+  try { await setDoc(fichaDoc, fichaData, { merge: true }); } catch {}
+  $("ficha-modal").close(); scheduleRender(); toast("Ficha salva.");
+};
+$("print-btn").onclick = () => { renderReport(); window.print(); };
+
+/* Firebase Listeners */
+onSnapshot(sonoCol, s => {
+  entries = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  ready = true; $("toggle-sleep").disabled = false;
+  $("toggle-sleep").textContent = entries.some(e => !e.end) ? "☀️ Acordou · encerrar sono" : "😴 Dormiu · iniciar sono";
+  $("sync-status").textContent = "🟢 Online";
+  scheduleRender();
+}, () => { $("sync-status").textContent = "🔴 Offline"; });
+
+onSnapshot(evCol, s => { events = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => OPTS[e.k]); scheduleRender(); });
+onSnapshot(relCol, s => {
+  relatos = {}; s.docs.forEach(d => { relatos[d.id] = d.data(); });
+  if (localConsultas.length) {
+    const batch = localConsultas.splice(0);
+    writeJSON(CONSULT_KEY, []);
+    Promise.all(batch.map((c, i) => setDoc(doc(db, "relatos", "c-mig-" + Date.now() + "-" + i), { type: "consulta", t: Date.now(), ...c }))).catch(() => {});
+  }
+  scheduleRender();
+});
+onSnapshot(emoCol, s => { moods = s.docs.map(d => ({ id: d.id, ...d.data() })); scheduleRender(); }, () => { moods = readJSON(MOOD_KEY, []); scheduleRender(); });
+onSnapshot(fichaDoc, s => { if (s.exists()) { fichaData = { ...fichaData, ...s.data() }; writeJSON(FICHA_KEY, fichaData); scheduleRender(); } });
+
+setUser(currentUser);
+scheduleRender();
+setInterval(() => { if (!document.hidden) scheduleRender(); }, 30000);
+</script>
+</body>
+</html>
